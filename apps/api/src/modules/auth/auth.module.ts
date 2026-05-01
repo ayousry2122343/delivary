@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { OtpService } from './services/otp.service';
 import { JwtTokenService } from './services/jwt-token.service';
+import { PasswordService } from './services/password.service';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { SMS_ADAPTER } from './sms/sms.token';
@@ -12,6 +13,7 @@ import { AuthController } from './auth.controller';
 import { TokenController } from './token.controller';
 import { MeController } from './me.controller';
 import { DevicesController } from './devices.controller';
+import { EmailAuthController } from './email-auth.controller';
 
 @Module({
   imports: [
@@ -25,10 +27,17 @@ import { DevicesController } from './devices.controller';
       }),
     }),
   ],
-  controllers: [AuthController, TokenController, MeController, DevicesController],
+  controllers: [
+    AuthController,
+    TokenController,
+    MeController,
+    DevicesController,
+    EmailAuthController,
+  ],
   providers: [
     OtpService,
     JwtTokenService,
+    PasswordService,
     RefreshTokenRepository,
     JwtStrategy,
     {
@@ -42,6 +51,7 @@ import { DevicesController } from './devices.controller';
   exports: [
     OtpService,
     JwtTokenService,
+    PasswordService,
     RefreshTokenRepository,
     JwtStrategy,
     PassportModule,
