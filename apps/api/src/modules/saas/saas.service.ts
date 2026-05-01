@@ -53,6 +53,16 @@ export class SaasService {
     private readonly refreshRepo: RefreshTokenRepository,
   ) {}
 
+  /**
+   * List active subscription plans (public catalog), sorted by price ascending.
+   */
+  listPlans() {
+    return this.prisma.tenantPlan.findMany({
+      where: { isActive: true },
+      orderBy: { monthlyPriceUsd: 'asc' },
+    });
+  }
+
   async signup(dto: SaasSignupDto, ctx: SignupContext): Promise<SignupResult> {
     const slug = dto.slug.toLowerCase();
     if (RESERVED_SLUGS.includes(slug)) {

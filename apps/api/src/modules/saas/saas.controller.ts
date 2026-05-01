@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { Public } from '../../common/decorators/public.decorator';
@@ -40,4 +40,11 @@ export class SaasController {
     };
   }
 
+  @Public()
+  @SkipTenantContext()
+  @Get('plans')
+  @ApiOperation({ summary: 'List available subscription plans (public catalog)' })
+  async listPlans() {
+    return this.saas.listPlans();
+  }
 }
