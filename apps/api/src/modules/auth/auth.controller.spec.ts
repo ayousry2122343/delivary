@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import { AuthController } from './auth.controller';
 import { OtpService } from './services/otp.service';
 import { JwtTokenService } from './services/jwt-token.service';
+import { RefreshTokenRepository } from './repositories/refresh-token.repository';
 import { SmsAdapter } from './sms/sms-adapter.interface';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -12,6 +13,7 @@ describe('AuthController.sendOtp', () => {
   let sms: SmsAdapter;
   let jwtTokens: JwtTokenService;
   let prisma: PrismaService;
+  let refreshTokens: RefreshTokenRepository;
   let controller: AuthController;
 
   beforeEach(() => {
@@ -28,7 +30,8 @@ describe('AuthController.sendOtp', () => {
     };
     jwtTokens = {} as unknown as JwtTokenService;
     prisma = {} as unknown as PrismaService;
-    controller = new AuthController(otp, jwtTokens, prisma, sms);
+    refreshTokens = {} as unknown as RefreshTokenRepository;
+    controller = new AuthController(otp, jwtTokens, prisma, refreshTokens, sms);
   });
 
   function buildReq(overrides: Partial<Request> = {}): Request {

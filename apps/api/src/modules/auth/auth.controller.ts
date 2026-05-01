@@ -15,6 +15,7 @@ import { createId } from '@paralleldrive/cuid2';
 import { Public } from '../../common/decorators/public.decorator';
 import { OtpService } from './services/otp.service';
 import { JwtTokenService } from './services/jwt-token.service';
+import { RefreshTokenRepository } from './repositories/refresh-token.repository';
 import { SmsAdapter } from './sms/sms-adapter.interface';
 import { SMS_ADAPTER } from './sms/sms.token';
 import { SendOtpDto, SendOtpResponseDto } from './dto/send-otp.dto';
@@ -31,6 +32,7 @@ export class AuthController {
     private readonly otp: OtpService,
     private readonly jwtTokens: JwtTokenService,
     private readonly prisma: PrismaService,
+    private readonly refreshTokens: RefreshTokenRepository,
     @Inject(SMS_ADAPTER) private readonly sms: SmsAdapter,
   ) {}
 
@@ -135,17 +137,15 @@ export class AuthController {
       jti,
     });
 
-    const refreshTokenHash = await this.jwtTokens.hashToken(refreshToken);
-    await this.prisma.refreshToken.create({
-      data: {
-        tenantId,
-        userId: user.id,
-        tokenHash: refreshTokenHash,
-        clientApp,
-        userAgent: req.headers['user-agent'],
-        ipAddress: req.ip,
-        expiresAt: this.jwtTokens.refreshExpiryDate(),
-      },
+    await this.refreshTokens.create({
+      id: jti,
+      tenantId,
+      userId: user.id,
+      plainToken: refreshToken,
+      clientApp,
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+      expiresAt: this.jwtTokens.refreshExpiryDate(),
     });
 
     return {

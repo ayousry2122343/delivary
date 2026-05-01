@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { OtpService } from './services/otp.service';
 import { JwtTokenService } from './services/jwt-token.service';
+import { RefreshTokenRepository } from './repositories/refresh-token.repository';
 import { SMS_ADAPTER } from './sms/sms.token';
 import { MockSmsAdapter } from './sms/mock-sms.adapter';
 import { UnifonicSmsAdapter } from './sms/unifonic-sms.adapter';
@@ -22,6 +23,7 @@ import { AuthController } from './auth.controller';
   providers: [
     OtpService,
     JwtTokenService,
+    RefreshTokenRepository,
     {
       provide: SMS_ADAPTER,
       useFactory: () => {
@@ -30,6 +32,6 @@ import { AuthController } from './auth.controller';
       },
     },
   ],
-  exports: [OtpService, JwtTokenService, SMS_ADAPTER],
+  exports: [OtpService, JwtTokenService, RefreshTokenRepository, SMS_ADAPTER],
 })
 export class AuthModule {}
