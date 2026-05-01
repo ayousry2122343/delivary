@@ -38,11 +38,11 @@
     "@nestjs/swagger": "^8.0.0",
     "@nestjs/terminus": "^10.2.3",
     "@nestjs/throttler": "^6.3.0",
+    "@paralleldrive/cuid2": "^2.2.2",
     "@prisma/client": "^6.0.0",
     "bcryptjs": "^2.4.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
-    "@paralleldrive/cuid2": "^2.2.2",
     "helmet": "^8.0.0",
     "ioredis": "^5.4.1",
     "nestjs-cls": "^4.4.1",
@@ -58,6 +58,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@eslint/js": "^9.14.0",
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.0",
@@ -77,6 +78,7 @@
     "testcontainers": "^10.13.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
+    "typescript-eslint": "^8.13.0",
     "unplugin-swc": "^1.5.1",
     "vite-tsconfig-paths": "^5.1.0",
     "vitest": "^2.1.4"
