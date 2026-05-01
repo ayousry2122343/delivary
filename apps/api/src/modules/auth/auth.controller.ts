@@ -79,8 +79,10 @@ export class AuthController {
       throw new BadRequestException('This endpoint only handles phone (SMS) OTP challenges.');
     }
 
-    // FIXME (Phase D): replace with TenantContext.tenantId once tenant resolver is wired.
-    let tenantId = verified.tenantId;
+    // Prefer tenant from middleware (subdomain/header), then OTP challenge tenant,
+    // then fall back to demo tenant for legacy clients that don't yet send X-Tenant-Slug.
+    const reqTenantId = (req as Request & { tenantId?: string }).tenantId;
+    let tenantId = reqTenantId ?? verified.tenantId;
     if (!tenantId) {
       const demoTenant = await this.prisma.tenant.findUnique({
         where: { slug: DEFAULT_DEMO_TENANT_SLUG },

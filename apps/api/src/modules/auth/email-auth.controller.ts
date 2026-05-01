@@ -160,8 +160,9 @@ export class EmailAuthController {
   }
 
   /**
-   * Resolve tenantId for the request. FIXME (Phase D): replace with TenantContext middleware.
-   * For now, fall back to the seeded `demo` tenant when no tenant is resolved upstream.
+   * Resolve tenantId for the request. Prefer the value set by TenantResolverMiddleware
+   * (subdomain or X-Tenant-Slug header). Fall back to the seeded `demo` tenant for
+   * legacy clients that don't yet send the header.
    */
   private async resolveTenantId(req: Request): Promise<string> {
     const fromReq = (req as Request & { tenantId?: string }).tenantId;
