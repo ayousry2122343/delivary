@@ -8,6 +8,7 @@ import { RedisModule } from './infrastructure/redis/redis.module';
 import { AppClsModule } from './infrastructure/cls/cls.module';
 import { HealthModule } from './modules/health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { SaasModule } from './modules/saas/saas.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { TenantResolverMiddleware } from './modules/tenants/tenant-resolver.middleware';
 import { CommonModule } from './common/common.module';
@@ -25,6 +26,7 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     HealthModule,
     TenantsModule,
     AuthModule,
+    SaasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
