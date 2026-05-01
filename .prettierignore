@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+coverage/
+**/.dart_tool/
+**/build/
+**/ios/Pods/
+**/android/.gradle/
+pnpm-lock.yaml
