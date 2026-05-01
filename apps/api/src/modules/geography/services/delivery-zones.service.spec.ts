@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { RedisService } from '../../../infrastructure/redis/redis.service';
 import { DeliveryZonesService } from './delivery-zones.service';
 
 const TEST_PREFIX = 'UNT-';
@@ -22,13 +23,16 @@ function squarePolygon(cx: number, cy: number, d = 0.05) {
 
 describe('DeliveryZonesService', () => {
   let prisma: PrismaService;
+  let redis: RedisService;
   let service: DeliveryZonesService;
   let testCityId: string;
 
   beforeAll(async () => {
     prisma = new PrismaService();
     await prisma.onModuleInit();
-    service = new DeliveryZonesService(prisma);
+    redis = new RedisService();
+    await redis.onModuleInit();
+    service = new DeliveryZonesService(prisma, redis);
 
     const eg = await prisma.country.findUniqueOrThrow({ where: { code: 'EG' } });
     const city = await prisma.city.upsert({
@@ -49,11 +53,14 @@ describe('DeliveryZonesService', () => {
   afterAll(async () => {
     await prisma.deliveryZone.deleteMany({ where: { cityId: testCityId } });
     await prisma.city.delete({ where: { id: testCityId } });
+    await service.invalidateZoneCache();
+    await redis.onModuleDestroy();
     await prisma.onModuleDestroy();
   });
 
   beforeEach(async () => {
     await prisma.deliveryZone.deleteMany({ where: { cityId: testCityId } });
+    await service.invalidateZoneCache();
   });
 
   describe('validatePolygon', () => {
@@ -309,6 +316,84 @@ describe('DeliveryZonesService', () => {
       });
       const result = await service.findContainingZone(30.0, 31.2);
       expect(result).toBeNull();
+    });
+  });
+
+  describe('Redis cache', () => {
+    it('caches findContainingZone result on second call (no DB hit)', async () => {
+      await service.create({
+        cityId: testCityId,
+        code: 'Z-CACHE',
+        nameEn: 'Cache',
+        nameAr: 'مخبأ',
+        baseDeliveryFee: 10,
+        polygon: squarePolygon(31.2, 30.0, 0.1),
+      });
+
+      // First call populates the cache.
+      const first = await service.findContainingZone(30.0, 31.2);
+      expect(first).not.toBeNull();
+
+      // Spy on raw query — the second call should hit the cache, no SQL.
+      const spy = vi.spyOn(prisma, '$queryRawUnsafe');
+      const second = await service.findContainingZone(30.0, 31.2);
+      expect(second).not.toBeNull();
+      expect(second?.id).toBe(first?.id);
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it('caches the NULL result for points outside any zone', async () => {
+      // Verify NULL caching: first call hits DB, second skips it.
+      const first = await service.findContainingZone(80, 80);
+      expect(first).toBeNull();
+
+      const spy = vi.spyOn(prisma, '$queryRawUnsafe');
+      const second = await service.findContainingZone(80, 80);
+      expect(second).toBeNull();
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it('invalidateZoneCache() clears cached results', async () => {
+      await service.create({
+        cityId: testCityId,
+        code: 'Z-INV',
+        nameEn: 'Inv',
+        nameAr: 'إ',
+        baseDeliveryFee: 10,
+        polygon: squarePolygon(31.2, 30.0, 0.1),
+      });
+      // Populate cache.
+      await service.findContainingZone(30.0, 31.2);
+      // Invalidate.
+      await service.invalidateZoneCache();
+      // Next call must hit DB again.
+      const spy = vi.spyOn(prisma, '$queryRawUnsafe');
+      await service.findContainingZone(30.0, 31.2);
+      expect(spy).toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it('update invalidates the cache automatically', async () => {
+      const created = await service.create({
+        cityId: testCityId,
+        code: 'Z-AUTO-INV',
+        nameEn: 'Auto',
+        nameAr: 'أ',
+        baseDeliveryFee: 10,
+        polygon: squarePolygon(31.2, 30.0, 0.1),
+      });
+      // Populate cache.
+      await service.findContainingZone(30.0, 31.2);
+      // Update should invalidate.
+      await service.update(created.id, { baseDeliveryFee: 99 });
+      // Next call must hit DB.
+      const spy = vi.spyOn(prisma, '$queryRawUnsafe');
+      const after = await service.findContainingZone(30.0, 31.2);
+      expect(spy).toHaveBeenCalled();
+      expect(after?.baseDeliveryFee).toBe(99);
+      spy.mockRestore();
     });
   });
 });

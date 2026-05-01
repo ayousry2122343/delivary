@@ -1,16 +1,26 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { createId } from '@paralleldrive/cuid2';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { RedisService } from '../../../infrastructure/redis/redis.service';
 import {
   CreateZoneDto,
   UpdateZoneDto,
   ZoneResponseDto,
   GeoJsonPolygonDto,
 } from '../dto/zone.dto';
+import { geohashEncode } from '../utils/geohash.util';
+
+const ZONE_CACHE_TTL_SECONDS = 600; // 10 minutes
+const ZONE_CACHE_PREFIX = 'geo:zone:';
 
 @Injectable()
 export class DeliveryZonesService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(DeliveryZonesService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   /**
    * Create a delivery zone. Polygon is GeoJSON; converted to PostGIS geometry via ST_GeomFromGeoJSON.
@@ -47,6 +57,7 @@ export class DeliveryZonesService {
       dto.surgeMultiplier ?? 1.0,
       polygonJson,
     );
+    await this.invalidateZoneCache();
     return this.findById(id);
   }
 
@@ -97,6 +108,7 @@ export class DeliveryZonesService {
         id,
       );
     }
+    await this.invalidateZoneCache();
     return this.findById(id);
   }
 
@@ -138,13 +150,28 @@ export class DeliveryZonesService {
     const existing = await this.prisma.deliveryZone.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException(`Zone ${id} not found`);
     await this.prisma.deliveryZone.delete({ where: { id } });
+    await this.invalidateZoneCache();
   }
 
   /**
    * Find which zone (if any) contains the given point.
    * Returns null if no active zone matches.
+   * Cached in Redis bucketed by geohash precision-7 (~150m cells) for 10 minutes.
    */
   async findContainingZone(lat: number, lng: number): Promise<ZoneResponseDto | null> {
+    const geohash = geohashEncode(lat, lng, 7);
+    const cacheKey = `${ZONE_CACHE_PREFIX}${geohash}`;
+
+    const cached = await this.redis.client.get(cacheKey);
+    if (cached !== null) {
+      if (cached === 'NULL') return null;
+      try {
+        return JSON.parse(cached) as ZoneResponseDto;
+      } catch {
+        // Corrupted cache value — fall through and refresh.
+      }
+    }
+
     const rows = await this.prisma.$queryRawUnsafe<ZoneRow[]>(
       `SELECT z.id, z."cityId", z.code, z."nameEn", z."nameAr", z.status,
               z."baseDeliveryFee", z."minOrderValue", z."surgeMultiplier",
@@ -160,7 +187,42 @@ export class DeliveryZonesService {
       lng,
       lat,
     );
-    return rows.length > 0 ? this.rowToDto(rows[0]) : null;
+    const result = rows.length > 0 ? this.rowToDto(rows[0]) : null;
+
+    await this.redis.client.set(
+      cacheKey,
+      result ? JSON.stringify(result) : 'NULL',
+      'EX',
+      ZONE_CACHE_TTL_SECONDS,
+    );
+
+    return result;
+  }
+
+  /**
+   * Invalidate all geohash entries (called after zone create/update/delete).
+   * Coarse-grained but simple — uses SCAN to find all keys and DEL in batches.
+   */
+  async invalidateZoneCache(): Promise<void> {
+    let cursor = '0';
+    let totalDeleted = 0;
+    do {
+      const [next, keys] = await this.redis.client.scan(
+        cursor,
+        'MATCH',
+        `${ZONE_CACHE_PREFIX}*`,
+        'COUNT',
+        100,
+      );
+      if (keys.length > 0) {
+        await this.redis.client.del(...keys);
+        totalDeleted += keys.length;
+      }
+      cursor = next;
+    } while (cursor !== '0');
+    if (totalDeleted > 0) {
+      this.logger.debug(`Invalidated ${totalDeleted} zone cache entries`);
+    }
   }
 
   validatePolygon(p: GeoJsonPolygonDto) {
