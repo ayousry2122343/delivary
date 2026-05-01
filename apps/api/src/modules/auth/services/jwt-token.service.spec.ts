@@ -83,4 +83,35 @@ describe('JwtTokenService', () => {
     const jwt = (service as unknown as { jwt: JwtService }).jwt;
     expect(jwt).toBeDefined();
   });
+
+  it('hashToken returns a bcrypt-format hash that differs from the input', async () => {
+    const plain = 'header.payload.signature.example';
+    const hash = await service.hashToken(plain);
+    expect(hash).not.toBe(plain);
+    expect(hash).toMatch(/^\$2[aby]\$/);
+  });
+
+  it('compareToken returns true for matching plain+hash pair', async () => {
+    const plain = 'a-fresh-refresh-token-value';
+    const hash = await service.hashToken(plain);
+    const ok = await service.compareToken(plain, hash);
+    expect(ok).toBe(true);
+  });
+
+  it('compareToken returns false for mismatched plain text', async () => {
+    const plain = 'a-fresh-refresh-token-value';
+    const hash = await service.hashToken(plain);
+    const ok = await service.compareToken('something-else', hash);
+    expect(ok).toBe(false);
+  });
+
+  it('refreshExpiryDate returns a Date approximately refreshTtlSeconds in the future', () => {
+    const before = Date.now();
+    const expiry = service.refreshExpiryDate();
+    const after = Date.now();
+    const expectedMin = before + service.refreshTtlSeconds * 1000;
+    const expectedMax = after + service.refreshTtlSeconds * 1000;
+    expect(expiry.getTime()).toBeGreaterThanOrEqual(expectedMin - 5000);
+    expect(expiry.getTime()).toBeLessThanOrEqual(expectedMax + 5000);
+  });
 });

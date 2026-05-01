@@ -1,5 +1,6 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
 
 export interface JwtAccessPayload {
   sub: string;
@@ -58,6 +59,27 @@ export class JwtTokenService {
   async verifyRefresh(token: string): Promise<JwtRefreshPayload> {
     const secret = this.requireSecret('JWT_REFRESH_SECRET');
     return this.jwt.verifyAsync<JwtRefreshPayload>(token, { secret });
+  }
+
+  /**
+   * Hash a token (bcrypt cost 10) for storage / comparison.
+   */
+  async hashToken(token: string): Promise<string> {
+    return bcrypt.hash(token, 10);
+  }
+
+  /**
+   * Compare a plain refresh token against a stored bcrypt hash.
+   */
+  async compareToken(plain: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(plain, hash);
+  }
+
+  /**
+   * Compute expiry Date for refresh tokens (now + refreshTtlSeconds).
+   */
+  refreshExpiryDate(): Date {
+    return new Date(Date.now() + this.refreshTtlSeconds * 1000);
   }
 
   private requireSecret(envKey: string): string {

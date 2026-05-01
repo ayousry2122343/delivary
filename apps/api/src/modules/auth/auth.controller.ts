@@ -11,7 +11,6 @@ import {
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { OtpChannel, OtpPurpose, UserRole, UserStatus } from '@prisma/client';
-import * as bcrypt from 'bcryptjs';
 import { createId } from '@paralleldrive/cuid2';
 import { Public } from '../../common/decorators/public.decorator';
 import { OtpService } from './services/otp.service';
@@ -136,10 +135,7 @@ export class AuthController {
       jti,
     });
 
-    const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
-    const refreshExpiresAt = new Date(
-      now.getTime() + this.jwtTokens.refreshTtlSeconds * 1000,
-    );
+    const refreshTokenHash = await this.jwtTokens.hashToken(refreshToken);
     await this.prisma.refreshToken.create({
       data: {
         tenantId,
@@ -148,7 +144,7 @@ export class AuthController {
         clientApp,
         userAgent: req.headers['user-agent'],
         ipAddress: req.ip,
-        expiresAt: refreshExpiresAt,
+        expiresAt: this.jwtTokens.refreshExpiryDate(),
       },
     });
 
