@@ -7,6 +7,7 @@ import { SMS_ADAPTER } from './sms/sms.token';
 import { MockSmsAdapter } from './sms/mock-sms.adapter';
 import { UnifonicSmsAdapter } from './sms/unifonic-sms.adapter';
 import { AuthController } from './auth.controller';
+import { TokenController } from './token.controller';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { AuthController } from './auth.controller';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, TokenController],
   providers: [
     OtpService,
     JwtTokenService,
