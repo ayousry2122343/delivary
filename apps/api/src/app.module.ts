@@ -7,6 +7,7 @@ import { LoggingModule } from './infrastructure/logging/logging.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { HealthModule } from './modules/health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { TenantsModule } from './modules/tenants/tenants.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -19,6 +20,7 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     CommonModule,
     AppThrottleModule,
     HealthModule,
+    TenantsModule,
     AuthModule,
   ],
   controllers: [AppController],
