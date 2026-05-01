@@ -7,6 +7,7 @@ import { LoggingModule } from './infrastructure/logging/logging.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { HealthModule } from './modules/health/health.module';
 import { CommonModule } from './common/common.module';
+import { AppThrottleModule } from './common/throttle/throttle.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { CommonModule } from './common/common.module';
     PrismaModule,
     RedisModule,
     CommonModule,
+    AppThrottleModule,
     HealthModule,
   ],
   controllers: [AppController],
