@@ -3,11 +3,15 @@ import { OtpChannel, OtpPurpose } from '@prisma/client';
 import type { Request } from 'express';
 import { AuthController } from './auth.controller';
 import { OtpService } from './services/otp.service';
+import { JwtTokenService } from './services/jwt-token.service';
 import { SmsAdapter } from './sms/sms-adapter.interface';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 describe('AuthController.sendOtp', () => {
   let otp: OtpService;
   let sms: SmsAdapter;
+  let jwtTokens: JwtTokenService;
+  let prisma: PrismaService;
   let controller: AuthController;
 
   beforeEach(() => {
@@ -22,7 +26,9 @@ describe('AuthController.sendOtp', () => {
       name: 'mock',
       send: vi.fn().mockResolvedValue({ providerId: 'mock_x', status: 'sent' }),
     };
-    controller = new AuthController(otp, sms);
+    jwtTokens = {} as unknown as JwtTokenService;
+    prisma = {} as unknown as PrismaService;
+    controller = new AuthController(otp, jwtTokens, prisma, sms);
   });
 
   function buildReq(overrides: Partial<Request> = {}): Request {

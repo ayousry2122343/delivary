@@ -13,6 +13,11 @@ import {
   TooManyOtpRequestsException,
 } from '../exceptions/otp.exceptions';
 
+// Unique identifier per test file run, so parallel files don't trample each other.
+const TEST_IDENTIFIER = `+20127${Math.floor(Math.random() * 1_000_000)
+  .toString()
+  .padStart(7, '0')}`;
+
 describe('OtpService', () => {
   let service: OtpService;
   let prisma: PrismaService;
@@ -25,11 +30,11 @@ describe('OtpService', () => {
     prisma = module.get<PrismaService>(PrismaService);
     service = module.get<OtpService>(OtpService);
     await prisma.$connect();
-    await prisma.otpChallenge.deleteMany();
+    await prisma.otpChallenge.deleteMany({ where: { identifier: TEST_IDENTIFIER } });
   });
 
   afterAll(async () => {
-    await prisma.otpChallenge.deleteMany();
+    await prisma.otpChallenge.deleteMany({ where: { identifier: TEST_IDENTIFIER } });
     await prisma.$disconnect();
   });
 
@@ -37,7 +42,7 @@ describe('OtpService', () => {
     tenantId: null,
     channel: OtpChannel.SMS,
     purpose: OtpPurpose.LOGIN,
-    identifier: '+201234567890',
+    identifier: TEST_IDENTIFIER,
   };
 
   describe('generate', () => {

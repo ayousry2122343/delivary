@@ -1,19 +1,37 @@
-import { Controller, Post, Body, Req, HttpCode, HttpStatus, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Req,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  BadRequestException,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { OtpChannel, OtpPurpose } from '@prisma/client';
+import { OtpChannel, OtpPurpose, UserRole, UserStatus } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
+import { createId } from '@paralleldrive/cuid2';
 import { Public } from '../../common/decorators/public.decorator';
 import { OtpService } from './services/otp.service';
+import { JwtTokenService } from './services/jwt-token.service';
 import { SmsAdapter } from './sms/sms-adapter.interface';
 import { SMS_ADAPTER } from './sms/sms.token';
 import { SendOtpDto, SendOtpResponseDto } from './dto/send-otp.dto';
+import { VerifyOtpDto, TokenResponseDto } from './dto/verify-otp.dto';
 import { normalizePhone } from '../../common/utils/phone.util';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+
+const DEFAULT_DEMO_TENANT_SLUG = 'demo';
 
 @ApiTags('auth')
 @Controller('auth/phone')
 export class AuthController {
   constructor(
     private readonly otp: OtpService,
+    private readonly jwtTokens: JwtTokenService,
+    private readonly prisma: PrismaService,
     @Inject(SMS_ADAPTER) private readonly sms: SmsAdapter,
   ) {}
 
@@ -43,5 +61,108 @@ export class AuthController {
     });
 
     return { challengeId, expiresAt: expiresAt.toISOString() };
+  }
+
+  @Public()
+  @Post('verify-otp')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Verify OTP and receive JWT tokens' })
+  @ApiResponse({ status: 200, type: TokenResponseDto })
+  async verifyOtp(@Body() dto: VerifyOtpDto, @Req() req: Request): Promise<TokenResponseDto> {
+    const verified = await this.otp.verify({
+      challengeId: dto.challengeId,
+      code: dto.code,
+    });
+
+    if (verified.channel !== OtpChannel.SMS) {
+      throw new BadRequestException('This endpoint only handles phone (SMS) OTP challenges.');
+    }
+
+    // FIXME (Phase D): replace with TenantContext.tenantId once tenant resolver is wired.
+    let tenantId = verified.tenantId;
+    if (!tenantId) {
+      const demoTenant = await this.prisma.tenant.findUnique({
+        where: { slug: DEFAULT_DEMO_TENANT_SLUG },
+      });
+      if (!demoTenant) {
+        throw new BadRequestException(
+          'No tenant context resolved and default demo tenant is not seeded.',
+        );
+      }
+      tenantId = demoTenant.id;
+    }
+
+    const phone = verified.identifier;
+    const now = new Date();
+
+    let user = await this.prisma.user.findUnique({
+      where: { tenantId_phone: { tenantId, phone } },
+    });
+    if (user) {
+      user = await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          phoneVerified: true,
+          status: UserStatus.ACTIVE,
+          lastLoginAt: now,
+        },
+      });
+    } else {
+      user = await this.prisma.user.create({
+        data: {
+          tenantId,
+          role: UserRole.CUSTOMER,
+          phone,
+          phoneVerified: true,
+          status: UserStatus.ACTIVE,
+          lastLoginAt: now,
+        },
+      });
+    }
+
+    const clientApp = (req.headers['x-client-app'] as string | undefined) ?? 'customer-mobile';
+    const jti = createId();
+
+    const accessToken = await this.jwtTokens.signAccessToken({
+      sub: user.id,
+      tenantId,
+      role: user.role,
+      clientApp,
+    });
+    const refreshToken = await this.jwtTokens.signRefreshToken({
+      sub: user.id,
+      tenantId,
+      clientApp,
+      jti,
+    });
+
+    const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+    const refreshExpiresAt = new Date(
+      now.getTime() + this.jwtTokens.refreshTtlSeconds * 1000,
+    );
+    await this.prisma.refreshToken.create({
+      data: {
+        tenantId,
+        userId: user.id,
+        tokenHash: refreshTokenHash,
+        clientApp,
+        userAgent: req.headers['user-agent'],
+        ipAddress: req.ip,
+        expiresAt: refreshExpiresAt,
+      },
+    });
+
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn: this.jwtTokens.accessTtlSeconds,
+      user: {
+        id: user.id,
+        phone: user.phone,
+        role: user.role,
+        status: user.status,
+        locale: user.locale,
+      },
+    };
   }
 }
