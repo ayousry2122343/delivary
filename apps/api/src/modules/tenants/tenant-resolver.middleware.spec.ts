@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Request, Response, NextFunction } from 'express';
+import type { ClsService } from 'nestjs-cls';
 import { TenantResolverMiddleware } from './tenant-resolver.middleware';
 import type { TenantsService } from './tenants.service';
 
@@ -14,6 +15,7 @@ function makeReq(overrides: Partial<{ headers: Record<string, string>; hostname:
 
 describe('TenantResolverMiddleware', () => {
   let tenantsService: { findBySlugOrDomain: ReturnType<typeof vi.fn> };
+  let cls: { isActive: ReturnType<typeof vi.fn>; set: ReturnType<typeof vi.fn> };
   let middleware: TenantResolverMiddleware;
   let next: NextFunction;
   let res: Partial<Response>;
@@ -22,7 +24,14 @@ describe('TenantResolverMiddleware', () => {
     tenantsService = {
       findBySlugOrDomain: vi.fn(),
     };
-    middleware = new TenantResolverMiddleware(tenantsService as unknown as TenantsService);
+    cls = {
+      isActive: vi.fn(() => false),
+      set: vi.fn(),
+    };
+    middleware = new TenantResolverMiddleware(
+      tenantsService as unknown as TenantsService,
+      cls as unknown as ClsService,
+    );
     next = vi.fn();
     res = {};
   });

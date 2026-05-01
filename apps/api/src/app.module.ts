@@ -5,6 +5,7 @@ import { AppService } from './app.service';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { LoggingModule } from './infrastructure/logging/logging.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
+import { AppClsModule } from './infrastructure/cls/cls.module';
 import { HealthModule } from './modules/health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
@@ -16,6 +17,7 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env.local', '.env'] }),
     LoggingModule,
+    AppClsModule,
     PrismaModule,
     RedisModule,
     CommonModule,

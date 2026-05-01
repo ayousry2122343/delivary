@@ -1,5 +1,6 @@
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
+import { ClsService } from 'nestjs-cls';
 import { TenantsService } from './tenants.service';
 
 const RESERVED_SUBDOMAINS = ['www', 'api', 'admin', 'app'];
@@ -8,7 +9,10 @@ const RESERVED_SUBDOMAINS = ['www', 'api', 'admin', 'app'];
 export class TenantResolverMiddleware implements NestMiddleware {
   private readonly logger = new Logger(TenantResolverMiddleware.name);
 
-  constructor(private readonly tenants: TenantsService) {}
+  constructor(
+    private readonly tenants: TenantsService,
+    private readonly cls: ClsService,
+  ) {}
 
   async use(req: Request, _res: Response, next: NextFunction): Promise<void> {
     let identifier: string | null = null;
@@ -37,6 +41,10 @@ export class TenantResolverMiddleware implements NestMiddleware {
       if (tenant) {
         (req as Request & { tenantId?: string; tenant?: unknown }).tenantId = tenant.id;
         (req as Request & { tenantId?: string; tenant?: unknown }).tenant = tenant;
+        if (this.cls.isActive()) {
+          this.cls.set('tenantId', tenant.id);
+          this.cls.set('tenant', { id: tenant.id, slug: tenant.slug });
+        }
         this.logger.debug(`Resolved tenant: ${tenant.slug} (id=${tenant.id})`);
       } else {
         this.logger.debug(`No tenant found for identifier: ${identifier}`);
