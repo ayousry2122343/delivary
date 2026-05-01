@@ -39,9 +39,13 @@ export function buildTenantAwareExtension(cls: ClsService) {
             // No tenant context — pass through (e.g., seed, super-admin)
             return query(args);
           }
-          // Inject tenantId based on operation
+          // Inject tenantId based on operation.
+          // NOTE: Prisma 6's typed `$allOperations` union excludes write ops with
+          // shape-specific args (create / createMany / upsert). We widen to string so
+          // we can handle them in one place; runtime behavior is unchanged.
           const a = args as Record<string, unknown>;
-          switch (operation) {
+          const op = operation as string;
+          switch (op) {
             case 'findUnique':
             case 'findUniqueOrThrow':
               // Cannot add to where; rely on DB RLS for unique-by-id queries
@@ -64,6 +68,7 @@ export function buildTenantAwareExtension(cls: ClsService) {
               break;
             case 'update':
             case 'updateMany':
+            case 'updateManyAndReturn':
             case 'delete':
             case 'deleteMany':
               a.where = { ...((a.where as object | undefined) ?? {}), tenantId };
