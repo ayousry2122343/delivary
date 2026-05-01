@@ -5,18 +5,23 @@ import {
   HttpException,
   HttpStatus,
   Post,
+  Query,
   Req,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { UserStatus } from '@prisma/client';
 import { createId } from '@paralleldrive/cuid2';
 import { Public } from '../../common/decorators/public.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { JwtTokenService } from './services/jwt-token.service';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { TokenResponseDto } from './dto/verify-otp.dto';
+import { AuthUser } from './strategies/jwt.strategy';
 
 function unauthorized(code: string, message: string): HttpException {
   return new HttpException({ message, errorCode: code }, HttpStatus.UNAUTHORIZED);
@@ -106,5 +111,42 @@ export class TokenController {
         locale: user.locale,
       },
     };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Revoke refresh token(s) for the current user' })
+  async logout(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: RefreshTokenDto,
+    @Query('all') all?: string,
+  ): Promise<{ revokedCount: number }> {
+    const revokeAll = all === 'true' || all === '1';
+    if (revokeAll) {
+      const count = await this.refreshTokens.revokeAllForUser(
+        user.tenantId,
+        user.id,
+        user.clientApp,
+      );
+      return { revokedCount: count };
+    }
+
+    let jti: string | null = null;
+    try {
+      const payload = await this.jwtTokens.verifyRefresh(dto.refreshToken);
+      jti = payload.jti;
+    } catch {
+      // Garbage refresh token: nothing to revoke; treat as idempotent no-op.
+      return { revokedCount: 0 };
+    }
+
+    const before = await this.prisma.refreshToken.findUnique({ where: { id: jti } });
+    if (!before || before.revokedAt !== null) {
+      return { revokedCount: 0 };
+    }
+    await this.refreshTokens.revoke(jti);
+    return { revokedCount: 1 };
   }
 }

@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
 import { OtpService } from './services/otp.service';
 import { JwtTokenService } from './services/jwt-token.service';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository';
+import { JwtStrategy } from './strategies/jwt.strategy';
 import { SMS_ADAPTER } from './sms/sms.token';
 import { MockSmsAdapter } from './sms/mock-sms.adapter';
 import { UnifonicSmsAdapter } from './sms/unifonic-sms.adapter';
@@ -11,6 +13,7 @@ import { TokenController } from './token.controller';
 
 @Module({
   imports: [
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       useFactory: () => ({
         // Per-call secrets are passed through JwtTokenService; this default keeps
@@ -25,6 +28,7 @@ import { TokenController } from './token.controller';
     OtpService,
     JwtTokenService,
     RefreshTokenRepository,
+    JwtStrategy,
     {
       provide: SMS_ADAPTER,
       useFactory: () => {
@@ -33,6 +37,13 @@ import { TokenController } from './token.controller';
       },
     },
   ],
-  exports: [OtpService, JwtTokenService, RefreshTokenRepository, SMS_ADAPTER],
+  exports: [
+    OtpService,
+    JwtTokenService,
+    RefreshTokenRepository,
+    JwtStrategy,
+    PassportModule,
+    SMS_ADAPTER,
+  ],
 })
 export class AuthModule {}
