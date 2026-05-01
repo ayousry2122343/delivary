@@ -7,20 +7,15 @@ import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 /**
  * Defense-in-depth RLS verification.
  *
- * Note: tests run against the `delivary` superuser which has BYPASSRLS. To
- * actually exercise the policies we force the role to be non-bypassing for
- * the duration of the test session via `SET LOCAL ROW_SECURITY = ON;` and
- * `SET LOCAL session_authorization` / NO BYPASS — but a simpler trick is to
- * use `SET LOCAL ROLE` to a new role without BYPASSRLS. We avoid creating
- * new roles in CI; instead we verify policy enforcement works when the
- * caller is non-superuser via FORCE ROW LEVEL SECURITY (already implicitly
- * applied by ENABLE ROW LEVEL SECURITY for non-owners, but the connection
- * IS the owner).
+ * After 20260501094843_force_rls, every multi-tenant table has FORCE ROW
+ * LEVEL SECURITY enabled — the policies apply even to the table owner /
+ * superuser running these tests. Combined with `SET LOCAL app.tenant_id`,
+ * the database itself enforces isolation regardless of the application
+ * role.
  *
- * This test focuses on the second scenario: without tenant context, the
- * superuser sees everything. The first scenario covers behaviour against a
- * downgraded role; we use a transaction-scoped session var to demonstrate
- * intent and the helper function returns the expected value.
+ * The policies include an explicit "OR app_current_tenant() IS NULL"
+ * bypass clause so tests / seed scripts with no tenant set still see the
+ * full dataset.
  */
 
 describe('RLS Defense-in-Depth (e2e)', () => {
@@ -55,7 +50,7 @@ describe('RLS Defense-in-Depth (e2e)', () => {
     }
   });
 
-  it('without tenant context, both tenants visible (superuser bypass)', async () => {
+  it('without tenant context, both tenants visible (NULL bypass clause)', async () => {
     const tenantA = await prisma.tenant.create({
       data: { slug: `rls-c-${Date.now()}`, name: 'C' },
     });
@@ -77,6 +72,71 @@ describe('RLS Defense-in-Depth (e2e)', () => {
       await prisma.user.deleteMany({ where: { id: { in: [uA.id, uB.id] } } });
       await prisma.tenant.deleteMany({ where: { id: { in: [tenantA.id, tenantB.id] } } });
     }
+  });
+
+  it('FORCE RLS blocks cross-tenant reads when downgraded to delivary_app role', async () => {
+    const tA = await prisma.tenant.create({
+      data: { slug: `rls-force-a-${Date.now()}`, name: 'Force A' },
+    });
+    const tB = await prisma.tenant.create({
+      data: { slug: `rls-force-b-${Date.now()}`, name: 'Force B' },
+    });
+    const uA = await prisma.user.create({
+      data: { tenantId: tA.id, role: 'CUSTOMER', phone: `+1992${Date.now()}1` },
+    });
+    const uB = await prisma.user.create({
+      data: { tenantId: tB.id, role: 'CUSTOMER', phone: `+1992${Date.now()}2` },
+    });
+    try {
+      const visibleAsA = await prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(`SET LOCAL ROLE delivary_app`);
+        await tx.$executeRawUnsafe(`SET LOCAL app.tenant_id = '${tA.id}'`);
+        return tx.user.findMany({ where: { id: { in: [uA.id, uB.id] } } });
+      });
+      expect(visibleAsA).toHaveLength(1);
+      expect(visibleAsA[0]?.id).toBe(uA.id);
+
+      const visibleAsB = await prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(`SET LOCAL ROLE delivary_app`);
+        await tx.$executeRawUnsafe(`SET LOCAL app.tenant_id = '${tB.id}'`);
+        return tx.user.findMany({ where: { id: { in: [uA.id, uB.id] } } });
+      });
+      expect(visibleAsB).toHaveLength(1);
+      expect(visibleAsB[0]?.id).toBe(uB.id);
+    } finally {
+      await prisma.user.deleteMany({ where: { id: { in: [uA.id, uB.id] } } });
+      await prisma.tenant.deleteMany({ where: { id: { in: [tA.id, tB.id] } } });
+    }
+  });
+
+  it('delivary_app role exists with NOSUPERUSER NOBYPASSRLS', async () => {
+    const rows = await prisma.$queryRawUnsafe<
+      { rolname: string; rolsuper: boolean; rolbypassrls: boolean }[]
+    >(`SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = 'delivary_app'`);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.rolsuper).toBe(false);
+    expect(rows[0]?.rolbypassrls).toBe(false);
+  });
+
+  it('FORCE RLS is enabled on every multi-tenant table (forcerowsecurity = t)', async () => {
+    const expected = [
+      'device_tokens',
+      'otp_challenges',
+      'refresh_tokens',
+      'tenant_invoices',
+      'tenant_subscriptions',
+      'tenant_usage',
+      'users',
+    ];
+    const rows = await prisma.$queryRawUnsafe<{ relname: string; relforcerowsecurity: boolean }[]>(
+      `SELECT relname, relforcerowsecurity
+         FROM pg_class
+         WHERE relname = ANY($1::text[])
+         ORDER BY relname`,
+      expected,
+    );
+    expect(rows.map((r) => r.relname)).toEqual(expected);
+    expect(rows.every((r) => r.relforcerowsecurity === true)).toBe(true);
   });
 
   it('RLS policies are installed on all 7 multi-tenant tables', async () => {
