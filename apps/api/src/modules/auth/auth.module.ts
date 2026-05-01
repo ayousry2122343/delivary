@@ -6,6 +6,9 @@ import { JwtTokenService } from './services/jwt-token.service';
 import { PasswordService } from './services/password.service';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { GoogleStrategy } from './strategies/google.strategy';
+import { AppleStrategy } from './strategies/apple.strategy';
+import { FacebookStrategy } from './strategies/facebook.strategy';
 import { SMS_ADAPTER } from './sms/sms.token';
 import { MockSmsAdapter } from './sms/mock-sms.adapter';
 import { UnifonicSmsAdapter } from './sms/unifonic-sms.adapter';
@@ -14,6 +17,7 @@ import { TokenController } from './token.controller';
 import { MeController } from './me.controller';
 import { DevicesController } from './devices.controller';
 import { EmailAuthController } from './email-auth.controller';
+import { SocialAuthController } from './social-auth.controller';
 
 @Module({
   imports: [
@@ -33,6 +37,7 @@ import { EmailAuthController } from './email-auth.controller';
     MeController,
     DevicesController,
     EmailAuthController,
+    SocialAuthController,
   ],
   providers: [
     OtpService,
@@ -40,6 +45,9 @@ import { EmailAuthController } from './email-auth.controller';
     PasswordService,
     RefreshTokenRepository,
     JwtStrategy,
+    GoogleStrategy,
+    AppleStrategy,
+    FacebookStrategy,
     {
       provide: SMS_ADAPTER,
       useFactory: () => {
