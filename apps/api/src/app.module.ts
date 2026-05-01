@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { LoggingModule } from './infrastructure/logging/logging.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
@@ -11,6 +12,7 @@ import { HealthModule } from './modules/health/health.module';
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env.local', '.env'] }),
     LoggingModule,
     PrismaModule,
+    RedisModule,
     HealthModule,
   ],
   controllers: [AppController],
