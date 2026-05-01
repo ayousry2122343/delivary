@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { SaasModule } from './modules/saas/saas.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { TenantResolverMiddleware } from './modules/tenants/tenant-resolver.middleware';
+import { GeographyModule } from './modules/geography/geography.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -29,6 +30,7 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     AuthModule,
     SaasModule,
     AdminModule,
+    GeographyModule,
   ],
   controllers: [AppController],
   providers: [AppService],
