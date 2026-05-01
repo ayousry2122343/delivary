@@ -173,4 +173,23 @@ describe('Tenants Me (e2e)', () => {
     const res = await request(app.getHttpServer()).get('/api/v1/tenants/me');
     expect(res.status).toBe(401);
   });
+
+  it('GET /tenants/me/usage returns current-month metrics with plan limits', async () => {
+    const { slug, accessToken } = await signupTenant();
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/tenants/me/usage')
+      .set('X-Tenant-Slug', slug)
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      period: expect.stringMatching(/^\d{4}-\d{2}$/),
+      metrics: { ORDERS: 0, VENDORS: 0, DRIVERS: 0, ADMIN_USERS: 0 },
+      limits: {
+        ORDERS: expect.any(Number),
+        VENDORS: expect.any(Number),
+        DRIVERS: expect.any(Number),
+        ADMIN_USERS: expect.any(Number),
+      },
+    });
+  });
 });

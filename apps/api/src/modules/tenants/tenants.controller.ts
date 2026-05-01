@@ -7,6 +7,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { TenantsService } from './tenants.service';
+import { TenantUsageService } from './tenant-usage.service';
 import { TenantNotFoundException } from './tenant.exceptions';
 import { TenantMeResponseDto, UpdateTenantDto } from './dto/tenant-me.dto';
 
@@ -21,6 +22,7 @@ export class TenantsController {
   constructor(
     private readonly tenants: TenantsService,
     private readonly prisma: PrismaService,
+    private readonly usage: TenantUsageService,
   ) {}
 
   @Get()
@@ -61,6 +63,29 @@ export class TenantsController {
       await this.tenants.invalidateCache(updated.customDomain);
     }
     return this.toDto(updated);
+  }
+
+  @Get('usage')
+  @ApiOperation({ summary: 'Get my tenant\'s current-month usage and plan limits' })
+  async getUsage(@CurrentUser() user: { tenantId: string | null }) {
+    if (!user.tenantId) throw new TenantNotFoundException();
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: user.tenantId },
+      include: { subscription: { include: { plan: true } } },
+    });
+    if (!tenant) throw new TenantNotFoundException();
+    const metrics = await this.usage.getCurrentSnapshot(user.tenantId);
+    const plan = tenant.subscription?.plan ?? null;
+    return {
+      period: this.usage.currentPeriodMonth(),
+      metrics,
+      limits: {
+        ORDERS: plan?.maxOrdersPerMonth ?? -1,
+        VENDORS: plan?.maxVendors ?? -1,
+        DRIVERS: plan?.maxDrivers ?? -1,
+        ADMIN_USERS: plan?.maxAdminUsers ?? -1,
+      },
+    };
   }
 
   private toDto(tenant: TenantWithSubscription): TenantMeResponseDto {
