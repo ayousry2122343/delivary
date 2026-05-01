@@ -11,6 +11,7 @@ import { UnifonicSmsAdapter } from './sms/unifonic-sms.adapter';
 import { AuthController } from './auth.controller';
 import { TokenController } from './token.controller';
 import { MeController } from './me.controller';
+import { DevicesController } from './devices.controller';
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { MeController } from './me.controller';
       }),
     }),
   ],
-  controllers: [AuthController, TokenController, MeController],
+  controllers: [AuthController, TokenController, MeController, DevicesController],
   providers: [
     OtpService,
     JwtTokenService,
