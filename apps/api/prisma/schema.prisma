@@ -42,6 +42,8 @@ model Tenant {
 
   users           User[]
   countries       TenantCountry[]
+  subscription    TenantSubscription?
+  usage           TenantUsage[]
 
   @@map("tenants")
   @@index([status])
@@ -210,4 +212,110 @@ model OtpChallenge {
   @@index([tenantId, identifier, purpose])
   @@index([expiresAt])
   @@map("otp_challenges")
+}
+
+// ───────────────────────────── SaaS Billing ─────────────────────────────
+
+model TenantPlan {
+  id                  String   @id @default(cuid())
+  tier                TenantPlanTier @unique
+  name                String   // "Starter", "Growth", "Pro", "Enterprise"
+  monthlyPriceUsd     Decimal  @db.Decimal(10, 2)
+  commissionPercent   Decimal  @db.Decimal(5, 2) // platform commission %
+  maxVendors          Int      // -1 = unlimited
+  maxDrivers          Int      // -1 = unlimited
+  maxOrdersPerMonth   Int      // -1 = unlimited
+  maxAdminUsers       Int
+  features            Json     @default("{}") // { multi_country: bool, quick_commerce: bool, ... }
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  subscriptions       TenantSubscription[]
+
+  @@map("tenant_plans")
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+model TenantSubscription {
+  id                String   @id @default(cuid())
+  tenantId          String   @unique // 1:1 with tenant
+  planId            String
+  status            SubscriptionStatus @default(TRIALING)
+  startedAt         DateTime @default(now())
+  currentPeriodStart DateTime @default(now())
+  currentPeriodEnd  DateTime
+  trialEndsAt       DateTime?
+  cancelledAt       DateTime?
+  cancelReason      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan              TenantPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices          TenantInvoice[]
+
+  @@index([status])
+  @@index([currentPeriodEnd])
+  @@map("tenant_subscriptions")
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  OVERDUE
+  VOIDED
+}
+
+model TenantInvoice {
+  id              String   @id @default(cuid())
+  subscriptionId  String
+  number          String   @unique // Auto-generated, e.g. INV-2026-0001
+  amountUsd       Decimal  @db.Decimal(10, 2)
+  currency        String   @default("USD")
+  status          InvoiceStatus @default(DRAFT)
+  issuedAt        DateTime @default(now())
+  dueAt           DateTime
+  paidAt          DateTime?
+  periodStart     DateTime
+  periodEnd       DateTime
+  lineItemsJson   Json     @default("[]")
+  createdAt       DateTime @default(now())
+
+  subscription    TenantSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+  @@index([status])
+  @@map("tenant_invoices")
+}
+
+enum UsageMetric {
+  ORDERS
+  VENDORS
+  DRIVERS
+  ADMIN_USERS
+}
+
+model TenantUsage {
+  id           String   @id @default(cuid())
+  tenantId     String
+  metric       UsageMetric
+  periodMonth  String   // "2026-05" (YYYY-MM)
+  count        Int      @default(0)
+  recordedAt   DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, metric, periodMonth])
+  @@index([tenantId, periodMonth])
+  @@map("tenant_usage")
 }
