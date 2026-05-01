@@ -3,10 +3,21 @@ import { ClsServiceManager, ClsService } from 'nestjs-cls';
 import { PrismaService } from './prisma.service';
 import { TenantAwarePrismaService } from './tenant-aware-prisma.service';
 
+// The Prisma $extends return type is intentionally opaque; cast through a
+// minimal shape that mirrors PrismaClient.user for the operations we use.
+type AwareClient = {
+  user: {
+    findMany: (args?: unknown) => Promise<Array<{ id: string; tenantId: string | null; fullName: string | null }>>;
+    create: (args: unknown) => Promise<{ id: string; tenantId: string | null }>;
+    updateMany: (args: unknown) => Promise<{ count: number }>;
+  };
+};
+
 describe('TenantAware Prisma extension', () => {
   let prisma: PrismaService;
   let cls: ClsService;
   let aware: TenantAwarePrismaService;
+  let client: AwareClient;
   const createdTenantIds: string[] = [];
   const createdUserIds: string[] = [];
 
@@ -16,6 +27,7 @@ describe('TenantAware Prisma extension', () => {
     cls = ClsServiceManager.getClsService();
     aware = new TenantAwarePrismaService(prisma, cls);
     aware.onModuleInit();
+    client = aware.client as unknown as AwareClient;
   });
 
   afterAll(async () => {
@@ -47,7 +59,7 @@ describe('TenantAware Prisma extension', () => {
 
     const result = await cls.runWith({}, async () => {
       cls.set('tenantId', tA.id);
-      return aware.client.user.findMany({
+      return client.user.findMany({
         where: { id: { in: [uA.id, uB.id] } },
       });
     });
@@ -64,7 +76,7 @@ describe('TenantAware Prisma extension', () => {
 
     const created = await cls.runWith({}, async () => {
       cls.set('tenantId', tC.id);
-      return aware.client.user.create({
+      return client.user.create({
         data: {
           role: 'CUSTOMER',
           phone: `+19001${Date.now()}1`,
@@ -87,7 +99,7 @@ describe('TenantAware Prisma extension', () => {
     createdUserIds.push(uD.id);
 
     // Outside CLS context - should pass through and return whatever filter matches
-    const all = await aware.client.user.findMany({ where: { id: uD.id } });
+    const all = await client.user.findMany({ where: { id: uD.id } });
     expect(all).toHaveLength(1);
     expect(all[0]?.tenantId).toBe(tD.id);
   });
@@ -111,7 +123,7 @@ describe('TenantAware Prisma extension', () => {
     await cls.runWith({}, async () => {
       cls.set('tenantId', tE.id);
       // Try to update both rows; extension should restrict to tenant E
-      await aware.client.user.updateMany({
+      await client.user.updateMany({
         where: { id: { in: [uE.id, uF.id] } },
         data: { fullName: 'post' },
       });
@@ -141,7 +153,7 @@ describe('TenantAware Prisma extension', () => {
 
     const result = await cls.runWith({}, async () => {
       cls.set('tenantId', tG.id);
-      return aware.client.user.findMany({
+      return client.user.findMany({
         where: { id: { in: [uG.id, uH.id] } },
       });
     });

@@ -1,11 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { Tenant } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 
 @Injectable()
 export class TenantsService {
-  private readonly logger = new Logger(TenantsService.name);
   private readonly CACHE_TTL = 300; // 5 minutes
   private readonly CACHE_PREFIX = 'tenant:';
 
