@@ -64,8 +64,56 @@ model Country {
   updatedAt   DateTime @updatedAt
 
   tenants     TenantCountry[]
+  cities      City[]
 
   @@map("countries")
+}
+
+model City {
+  id          String   @id @default(cuid())
+  countryId   String
+  code        String   // City code (e.g., "CAI", "RUH", "DXB"); unique within country
+  nameEn      String
+  nameAr      String
+  centerLat   Decimal  @db.Decimal(10, 7)
+  centerLng   Decimal  @db.Decimal(10, 7)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  country     Country @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  zones       DeliveryZone[]
+
+  @@unique([countryId, code])
+  @@index([countryId, isActive])
+  @@map("cities")
+}
+
+enum ZoneStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model DeliveryZone {
+  id              String     @id @default(cuid())
+  cityId          String
+  code            String     // Zone code, unique within city (e.g., "CAI-NW", "DXB-MARINA")
+  nameEn          String
+  nameAr          String
+  status          ZoneStatus @default(ACTIVE)
+  baseDeliveryFee Decimal    @db.Decimal(10, 2) // in city's country currency
+  minOrderValue   Decimal    @db.Decimal(10, 2) @default(0)
+  surgeMultiplier Decimal    @db.Decimal(4, 2)  @default(1.0)
+  // PostGIS column - polygon stored as geometry, SRID 4326 (WGS84)
+  polygon         Unsupported("geometry(Polygon, 4326)")
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  city            City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+
+  @@unique([cityId, code])
+  @@index([cityId, status])
+  @@map("delivery_zones")
 }
 
 // Junction: a tenant operates in N countries
