@@ -24,6 +24,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
+      code = HttpStatus[status] ?? code;
       const r = exception.getResponse();
       if (typeof r === 'string') {
         message = r;
@@ -31,8 +32,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
         const body = r as Record<string, unknown>;
         message = (body.message as string) ?? exception.message;
         details = body.details ?? body.errors;
+        // Allow exceptions to provide a domain-specific error code (e.g., OTP_EXPIRED).
+        if (typeof body.errorCode === 'string') {
+          code = body.errorCode;
+        }
       }
-      code = HttpStatus[status] ?? code;
     } else if (exception instanceof Error) {
       message = exception.message || message;
       this.logger.error(exception.stack);

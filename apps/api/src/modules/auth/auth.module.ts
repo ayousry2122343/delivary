@@ -3,8 +3,10 @@ import { OtpService } from './services/otp.service';
 import { SMS_ADAPTER } from './sms/sms.token';
 import { MockSmsAdapter } from './sms/mock-sms.adapter';
 import { UnifonicSmsAdapter } from './sms/unifonic-sms.adapter';
+import { AuthController } from './auth.controller';
 
 @Module({
+  controllers: [AuthController],
   providers: [
     OtpService,
     {
