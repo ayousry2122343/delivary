@@ -44,7 +44,7 @@ services:
     volumes:
       - ./volumes/meili:/meili_data
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--spider", "http://localhost:7700/health"]
+      test: ["CMD-SHELL", "wget --no-verbose --spider http://127.0.0.1:7700/health 2>&1 | grep -q 'remote file exists' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5

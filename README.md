@@ -14,6 +14,8 @@ make seed         # seed DB with test data
 make api-dev      # run backend in watch mode
 ```
 
+> **Port conflicts?** If you have other services running on ports 5432, 6379, 7700, 9000, or 9001, copy `docker/.env.example` to `docker/.env` and override `POSTGRES_PORT`, `REDIS_PORT`, `MEILI_PORT`, `MINIO_PORT`, or `MINIO_CONSOLE_PORT` before `make infra-up`. Update `apps/api/.env`'s `DATABASE_URL` and `REDIS_URL` accordingly.
+
 ## Apps
 
 | App | Path | Tech |
