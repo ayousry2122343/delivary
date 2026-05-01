@@ -1,4 +1,5 @@
 import { PrismaClient, TenantStatus, TenantPlanTier } from '@prisma/client';
+import { createId } from '@paralleldrive/cuid2';
 
 const prisma = new PrismaClient();
 
@@ -177,6 +178,118 @@ async function main() {
 
   console.log(`Seeded ${countries.length} countries`);
   console.log(`Seeded tenant: ${tenant.slug} (id: ${tenant.id})`);
+
+  await seedCities();
+  await seedZones();
+}
+
+// ───── Seed sample cities ─────
+async function seedCities() {
+  const eg = await prisma.country.findUnique({ where: { code: 'EG' } });
+  const sa = await prisma.country.findUnique({ where: { code: 'SA' } });
+  const ae = await prisma.country.findUnique({ where: { code: 'AE' } });
+
+  const cities = [
+    { country: eg, code: 'CAI', nameEn: 'Cairo',       nameAr: 'القاهرة',     centerLat: 30.0444, centerLng: 31.2357 },
+    { country: eg, code: 'ALX', nameEn: 'Alexandria',  nameAr: 'الإسكندرية', centerLat: 31.2001, centerLng: 29.9187 },
+    { country: sa, code: 'RUH', nameEn: 'Riyadh',      nameAr: 'الرياض',     centerLat: 24.7136, centerLng: 46.6753 },
+    { country: sa, code: 'JED', nameEn: 'Jeddah',      nameAr: 'جدة',        centerLat: 21.4858, centerLng: 39.1925 },
+    { country: ae, code: 'DXB', nameEn: 'Dubai',       nameAr: 'دبي',        centerLat: 25.2048, centerLng: 55.2708 },
+    { country: ae, code: 'AUH', nameEn: 'Abu Dhabi',   nameAr: 'أبوظبي',     centerLat: 24.4539, centerLng: 54.3773 },
+  ];
+
+  for (const c of cities) {
+    if (!c.country) continue;
+    await prisma.city.upsert({
+      where: { countryId_code: { countryId: c.country.id, code: c.code } },
+      update: {
+        nameEn: c.nameEn,
+        nameAr: c.nameAr,
+        centerLat: c.centerLat,
+        centerLng: c.centerLng,
+      },
+      create: {
+        countryId: c.country.id,
+        code: c.code,
+        nameEn: c.nameEn,
+        nameAr: c.nameAr,
+        centerLat: c.centerLat,
+        centerLng: c.centerLng,
+      },
+    });
+  }
+  console.log(`Seeded ${cities.length} cities`);
+}
+
+// ───── Seed sample delivery zones (small box around each city center) ─────
+async function seedZones() {
+  const cairoCity = await prisma.city.findFirst({ where: { code: 'CAI' } });
+  const riyadhCity = await prisma.city.findFirst({ where: { code: 'RUH' } });
+  const dubaiCity = await prisma.city.findFirst({ where: { code: 'DXB' } });
+
+  const zones = [
+    {
+      city: cairoCity, code: 'CAI-CENTER',  nameEn: 'Cairo Center',
+      nameAr: 'وسط القاهرة', center: [31.2357, 30.0444] as [number, number],
+      fee: 25, minOrder: 50,
+    },
+    {
+      city: riyadhCity, code: 'RUH-OLAYA', nameEn: 'Olaya',
+      nameAr: 'العليا', center: [46.6753, 24.7136] as [number, number],
+      fee: 15, minOrder: 30,
+    },
+    {
+      city: dubaiCity, code: 'DXB-MARINA', nameEn: 'Dubai Marina',
+      nameAr: 'دبي مارينا', center: [55.2708, 25.2048] as [number, number],
+      fee: 20, minOrder: 40,
+    },
+  ];
+
+  let created = 0;
+  for (const z of zones) {
+    if (!z.city) continue;
+    const existing = await prisma.deliveryZone.findFirst({
+      where: { cityId: z.city.id, code: z.code },
+    });
+    if (existing) continue;
+
+    const [cx, cy] = z.center;
+    const d = 0.025;
+    const polygon = JSON.stringify({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [cx - d, cy - d],
+          [cx + d, cy - d],
+          [cx + d, cy + d],
+          [cx - d, cy + d],
+          [cx - d, cy - d],
+        ],
+      ],
+    });
+    const id = createId();
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO delivery_zones (
+         id, "cityId", code, "nameEn", "nameAr", status,
+         "baseDeliveryFee", "minOrderValue", "surgeMultiplier",
+         polygon, "createdAt", "updatedAt"
+       ) VALUES (
+         $1, $2, $3, $4, $5, 'ACTIVE',
+         $6, $7, 1.0,
+         ST_SetSRID(ST_GeomFromGeoJSON($8), 4326), now(), now()
+       )`,
+      id,
+      z.city.id,
+      z.code,
+      z.nameEn,
+      z.nameAr,
+      z.fee,
+      z.minOrder,
+      polygon,
+    );
+    created++;
+  }
+  console.log(`Seeded ${created} delivery zones (${zones.length} configured)`);
 }
 
 main()
