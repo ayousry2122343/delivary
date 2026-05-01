@@ -174,3 +174,40 @@ model DeviceToken {
   @@index([tenantId, userId])
   @@map("device_tokens")
 }
+
+// ───────────────────────────── OTP Challenges ─────────────────────────────
+
+enum OtpChannel {
+  SMS
+  WHATSAPP
+  EMAIL
+}
+
+enum OtpPurpose {
+  LOGIN
+  REGISTRATION
+  PHONE_VERIFICATION
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model OtpChallenge {
+  id            String      @id @default(cuid())
+  tenantId      String?     // NULL allowed for tenant-onboarding signup flows
+  channel       OtpChannel
+  purpose       OtpPurpose
+  identifier    String      // E.164 phone OR email
+  codeHash      String      // bcrypt hash of the code
+  attemptsMade  Int         @default(0)
+  maxAttempts   Int         @default(5)
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  createdAt     DateTime    @default(now())
+  ipAddress     String?
+  userAgent     String?
+  clientApp     String?
+
+  @@index([tenantId, identifier, purpose])
+  @@index([expiresAt])
+  @@map("otp_challenges")
+}
