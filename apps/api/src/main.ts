@@ -1,13 +1,14 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
+import { Logger as PinoLogger } from 'nestjs-pino';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
-  const logger = new Logger('Bootstrap');
+  app.useLogger(app.get(PinoLogger));
 
   app.use(helmet());
   app.enableCors({ origin: true, credentials: true });
@@ -35,8 +36,8 @@ async function bootstrap() {
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
+  const logger = app.get(PinoLogger);
   logger.log(`Delivary API listening on http://localhost:${port}`);
-  logger.log(`Swagger docs at  http://localhost:${port}/api/docs`);
 }
 
 void bootstrap();
