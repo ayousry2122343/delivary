@@ -13,6 +13,8 @@ import { SaasModule } from './modules/saas/saas.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { TenantResolverMiddleware } from './modules/tenants/tenant-resolver.middleware';
 import { GeographyModule } from './modules/geography/geography.module';
+import { VendorsModule } from './modules/vendors/vendors.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -31,6 +33,8 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     SaasModule,
     AdminModule,
     GeographyModule,
+    VendorsModule,
+    CatalogModule,
   ],
   controllers: [AppController],
   providers: [AppService],

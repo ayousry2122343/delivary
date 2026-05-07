@@ -44,6 +44,8 @@ model Tenant {
   countries       TenantCountry[]
   subscription    TenantSubscription?
   usage           TenantUsage[]
+  vendors         Vendor[]
+  categories      Category[]
 
   @@map("tenants")
   @@index([status])
@@ -110,6 +112,7 @@ model DeliveryZone {
   updatedAt       DateTime   @updatedAt
 
   city            City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  branches        VendorBranch[]
 
   @@unique([cityId, code])
   @@index([cityId, status])
@@ -172,6 +175,7 @@ model User {
   tenant        Tenant?    @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   refreshTokens RefreshToken[]
   deviceTokens  DeviceToken[]
+  ownedVendors  Vendor[]   @relation("VendorOwner")
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -366,4 +370,310 @@ model TenantUsage {
   @@unique([tenantId, metric, periodMonth])
   @@index([tenantId, periodMonth])
   @@map("tenant_usage")
+}
+
+// ───────────────────────────── Vendors ─────────────────────────────
+
+enum VendorStatus {
+  PENDING_KYC
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum VendorType {
+  RESTAURANT
+  GROCERY
+  PHARMACY
+  PARCELS
+  OTHER
+}
+
+model Vendor {
+  id              String       @id @default(cuid())
+  tenantId        String
+  nameEn          String
+  nameAr          String
+  slug            String
+  type            VendorType   @default(RESTAURANT)
+  status          VendorStatus @default(PENDING_KYC)
+  descriptionEn   String?
+  descriptionAr   String?
+  logoUrl         String?
+  coverUrl        String?
+  commissionPct   Decimal      @db.Decimal(5, 2) @default(0)
+  isHalal         Boolean      @default(false)
+  isFeatured      Boolean      @default(false)
+  avgRating       Decimal      @db.Decimal(3, 2) @default(0)
+  totalRatings    Int          @default(0)
+  contactPhone    String?
+  contactEmail    String?
+  ownerId         String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  tenant          Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  owner           User?        @relation("VendorOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  branches        VendorBranch[]
+  documents       VendorDocument[]
+  categories      Category[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status])
+  @@index([tenantId, type])
+  @@map("vendors")
+}
+
+enum BranchStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+model VendorBranch {
+  id              String       @id @default(cuid())
+  tenantId        String
+  vendorId        String
+  nameEn          String
+  nameAr          String
+  addressEn       String?
+  addressAr       String?
+  phone           String?
+  status          BranchStatus @default(ACTIVE)
+  latitude        Decimal      @db.Decimal(10, 7)
+  longitude       Decimal      @db.Decimal(10, 7)
+  deliveryZoneId  String?
+  avgPrepTimeMins Int          @default(30)
+  isDefault       Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  vendor          Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  zone            DeliveryZone? @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
+  workingHours    VendorWorkingHours[]
+  products        ProductAvailability[]
+
+  @@index([tenantId, vendorId])
+  @@index([vendorId, status])
+  @@map("vendor_branches")
+}
+
+enum DayOfWeek {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
+model VendorWorkingHours {
+  id        String    @id @default(cuid())
+  branchId  String
+  day       DayOfWeek
+  openTime  String    // HH:mm format, e.g. "09:00"
+  closeTime String    // HH:mm format, e.g. "23:00"
+  isClosed  Boolean   @default(false)
+
+  branch    VendorBranch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, day])
+  @@map("vendor_working_hours")
+}
+
+enum DocumentType {
+  COMMERCIAL_REGISTER
+  TAX_CARD
+  HEALTH_LICENSE
+  HALAL_CERTIFICATE
+  ID_CARD
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model VendorDocument {
+  id          String         @id @default(cuid())
+  vendorId    String
+  type        DocumentType
+  status      DocumentStatus @default(PENDING)
+  fileUrl     String
+  fileName    String
+  notes       String?
+  reviewedAt  DateTime?
+  reviewedBy  String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  vendor      Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, type])
+  @@map("vendor_documents")
+}
+
+// ───────────────────────────── Catalog ─────────────────────────────
+
+model Category {
+  id            String    @id @default(cuid())
+  tenantId      String
+  vendorId      String?
+  parentId      String?
+  nameEn        String
+  nameAr        String
+  descriptionEn String?
+  descriptionAr String?
+  imageUrl      String?
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vendor        Vendor?   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  parent        Category? @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children      Category[] @relation("CategoryTree")
+  products      Product[]
+
+  @@index([tenantId, vendorId])
+  @@index([parentId])
+  @@map("categories")
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  OUT_OF_STOCK
+  DISCONTINUED
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  tenantId      String
+  categoryId    String
+  vendorId      String
+  nameEn        String
+  nameAr        String
+  descriptionEn String?
+  descriptionAr String?
+  sku           String?
+  basePrice     Decimal       @db.Decimal(10, 2)
+  salePrice     Decimal?      @db.Decimal(10, 2)
+  currency      String        @default("EGP")
+  status        ProductStatus @default(DRAFT)
+  sortOrder     Int           @default(0)
+  prepTimeMins  Int?
+  calories      Int?
+  isHalal       Boolean       @default(false)
+  isFeatured    Boolean       @default(false)
+  maxQtyPerOrder Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+
+  category      Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images        ProductImage[]
+  modifierGroups ModifierGroup[]
+  variants      ProductVariant[]
+  availability  ProductAvailability[]
+
+  @@index([tenantId, vendorId])
+  @@index([tenantId, categoryId])
+  @@index([tenantId, status])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  altTextEn String?
+  altTextAr String?
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model ModifierGroup {
+  id          String   @id @default(cuid())
+  productId   String
+  nameEn      String
+  nameAr      String
+  minSelections Int    @default(0)
+  maxSelections Int    @default(1)
+  isRequired  Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  modifiers   Modifier[]
+
+  @@index([productId])
+  @@map("modifier_groups")
+}
+
+model Modifier {
+  id              String   @id @default(cuid())
+  modifierGroupId String
+  nameEn          String
+  nameAr          String
+  priceAdjustment Decimal  @db.Decimal(10, 2) @default(0)
+  calories        Int?
+  isDefault       Boolean  @default(false)
+  isAvailable     Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  group           ModifierGroup @relation(fields: [modifierGroupId], references: [id], onDelete: Cascade)
+
+  @@index([modifierGroupId])
+  @@map("modifiers")
+}
+
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  nameEn    String
+  nameAr    String
+  sku       String?
+  price     Decimal  @db.Decimal(10, 2)
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model ProductAvailability {
+  id        String       @id @default(cuid())
+  productId String
+  branchId  String
+  isAvailable Boolean    @default(true)
+  stockQty  Int?
+  updatedAt DateTime     @updatedAt
+
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branch    VendorBranch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, branchId])
+  @@index([branchId])
+  @@map("product_availability")
 }

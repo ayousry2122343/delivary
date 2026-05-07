@@ -181,6 +181,7 @@ async function main() {
 
   await seedCities();
   await seedZones();
+  await seedVendorsAndCatalog(tenant.id);
 }
 
 // ───── Seed sample cities ─────
@@ -290,6 +291,192 @@ async function seedZones() {
     created++;
   }
   console.log(`Seeded ${created} delivery zones (${zones.length} configured)`);
+}
+
+// ───── Seed sample vendors, categories, and products ─────
+async function seedVendorsAndCatalog(tenantId: string) {
+  const vendors = [
+    {
+      slug: 'shawarma-house',
+      nameEn: 'Shawarma House',
+      nameAr: 'بيت الشاورما',
+      type: 'RESTAURANT' as const,
+      status: 'ACTIVE' as const,
+      isHalal: true,
+      commissionPct: 15,
+      categories: [
+        {
+          nameEn: 'Shawarma',
+          nameAr: 'شاورما',
+          products: [
+            {
+              nameEn: 'Chicken Shawarma',
+              nameAr: 'شاورما دجاج',
+              basePrice: 45,
+              descriptionEn: 'Grilled chicken shawarma with garlic sauce',
+              descriptionAr: 'شاورما دجاج مشوية مع صوص ثوم',
+              modifierGroups: [
+                {
+                  nameEn: 'Size', nameAr: 'الحجم', isRequired: true, minSelections: 1, maxSelections: 1,
+                  modifiers: [
+                    { nameEn: 'Regular', nameAr: 'عادي', priceAdjustment: 0, isDefault: true },
+                    { nameEn: 'Large', nameAr: 'كبير', priceAdjustment: 20 },
+                  ],
+                },
+                {
+                  nameEn: 'Extras', nameAr: 'إضافات', isRequired: false, minSelections: 0, maxSelections: 3,
+                  modifiers: [
+                    { nameEn: 'Extra Garlic', nameAr: 'ثوم إضافي', priceAdjustment: 5 },
+                    { nameEn: 'Fries', nameAr: 'بطاطس', priceAdjustment: 15 },
+                    { nameEn: 'Cheese', nameAr: 'جبنة', priceAdjustment: 10 },
+                  ],
+                },
+              ],
+            },
+            {
+              nameEn: 'Meat Shawarma',
+              nameAr: 'شاورما لحمة',
+              basePrice: 55,
+              modifierGroups: [],
+            },
+          ],
+        },
+        {
+          nameEn: 'Drinks',
+          nameAr: 'مشروبات',
+          products: [
+            { nameEn: 'Ayran', nameAr: 'عيران', basePrice: 15, modifierGroups: [] },
+            { nameEn: 'Pepsi', nameAr: 'بيبسي', basePrice: 12, modifierGroups: [] },
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'fresh-market',
+      nameEn: 'Fresh Market',
+      nameAr: 'سوق فريش',
+      type: 'GROCERY' as const,
+      status: 'ACTIVE' as const,
+      isHalal: false,
+      commissionPct: 10,
+      categories: [
+        {
+          nameEn: 'Fruits',
+          nameAr: 'فواكه',
+          products: [
+            { nameEn: 'Mangoes (1kg)', nameAr: 'مانجو (كيلو)', basePrice: 60, modifierGroups: [] },
+            { nameEn: 'Bananas (1kg)', nameAr: 'موز (كيلو)', basePrice: 25, modifierGroups: [] },
+          ],
+        },
+        {
+          nameEn: 'Dairy',
+          nameAr: 'ألبان',
+          products: [
+            { nameEn: 'Fresh Milk 1L', nameAr: 'لبن طازج ١ لتر', basePrice: 30, modifierGroups: [] },
+          ],
+        },
+      ],
+    },
+  ];
+
+  let vendorCount = 0;
+  let categoryCount = 0;
+  let productCount = 0;
+
+  for (const v of vendors) {
+    const existing = await prisma.vendor.findFirst({
+      where: { tenantId, slug: v.slug },
+    });
+    if (existing) continue;
+
+    const vendor = await prisma.vendor.create({
+      data: {
+        tenantId,
+        slug: v.slug,
+        nameEn: v.nameEn,
+        nameAr: v.nameAr,
+        type: v.type,
+        status: v.status,
+        isHalal: v.isHalal,
+        commissionPct: v.commissionPct,
+      },
+    });
+    vendorCount++;
+
+    // Create a default branch for each vendor (Cairo center)
+    await prisma.vendorBranch.create({
+      data: {
+        tenantId,
+        vendorId: vendor.id,
+        nameEn: 'Main Branch',
+        nameAr: 'الفرع الرئيسي',
+        latitude: 30.0444,
+        longitude: 31.2357,
+        isDefault: true,
+        avgPrepTimeMins: 25,
+        workingHours: {
+          createMany: {
+            data: ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY'].map((day) => ({
+              day: day as never,
+              openTime: '09:00',
+              closeTime: '23:00',
+              isClosed: false,
+            })),
+          },
+        },
+      },
+    });
+
+    for (const cat of v.categories) {
+      const category = await prisma.category.create({
+        data: {
+          tenantId,
+          vendorId: vendor.id,
+          nameEn: cat.nameEn,
+          nameAr: cat.nameAr,
+        },
+      });
+      categoryCount++;
+
+      for (const prod of cat.products) {
+        await prisma.product.create({
+          data: {
+            tenantId,
+            vendorId: vendor.id,
+            categoryId: category.id,
+            nameEn: prod.nameEn,
+            nameAr: prod.nameAr,
+            basePrice: prod.basePrice,
+            descriptionEn: (prod as Record<string, unknown>).descriptionEn as string | undefined,
+            descriptionAr: (prod as Record<string, unknown>).descriptionAr as string | undefined,
+            status: 'ACTIVE',
+            isHalal: v.isHalal,
+            ...(prod.modifierGroups.length > 0 && {
+              modifierGroups: {
+                create: prod.modifierGroups.map((mg) => ({
+                  nameEn: mg.nameEn,
+                  nameAr: mg.nameAr,
+                  isRequired: mg.isRequired,
+                  minSelections: mg.minSelections,
+                  maxSelections: mg.maxSelections,
+                  modifiers: {
+                    create: mg.modifiers.map((m) => ({
+                      nameEn: m.nameEn,
+                      nameAr: m.nameAr,
+                      priceAdjustment: m.priceAdjustment,
+                      isDefault: (m as Record<string, unknown>).isDefault as boolean | undefined ?? false,
+                    })),
+                  },
+                })),
+              },
+            }),
+          },
+        });
+        productCount++;
+      }
+    }
+  }
+  console.log(`Seeded ${vendorCount} vendors, ${categoryCount} categories, ${productCount} products`);
 }
 
 main()
