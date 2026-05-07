@@ -1,0 +1,142 @@
+@import 'primeicons/primeicons.css';
+
+:root {
+  --delivary-primary: #FF5E1F;
+  --delivary-primary-light: #FF7A3C;
+  --delivary-accent: #1E5A8C;
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 72px;
+  --topbar-height: 60px;
+
+  /* Freya-inspired surface colors */
+  --surface-ground: #f8f9fa;
+  --surface-section: #ffffff;
+  --surface-card: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-border: #e2e8f0;
+  --surface-hover: #f1f5f9;
+
+  /* Sidebar theme (dark) */
+  --sidebar-bg: #1e293b;
+  --sidebar-bg-alt: #0f172a;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-active: #ffffff;
+  --sidebar-item-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-item-active-bg: linear-gradient(135deg, #FF5E1F 0%, #F04205 100%);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px;
+}
+
+body {
+  font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--surface-ground);
+  color: #1e293b;
+}
+
+[dir="rtl"] body {
+  font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', -apple-system, sans-serif;
+}
+
+a {
+  color: var(--delivary-primary);
+  text-decoration: none;
+}
+
+/* Scrollbar styling (Freya-like) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Transitions */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slide-up-enter-from {
+  transform: translateY(12px);
+  opacity: 0;
+}
+.slide-up-leave-to {
+  opacity: 0;
+}
+
+/* PrimeVue overrides for Freya feel */
+.p-card {
+  border-radius: 12px !important;
+  border: 1px solid var(--surface-border) !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+.p-card:hover {
+  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.08) !important;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--surface-ground) !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: #64748b !important;
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  transition: background-color 0.15s ease;
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: var(--surface-hover) !important;
+}
+
+.p-button {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+
+.p-tag {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  padding: 0.25rem 0.625rem !important;
+}
+
+.p-inputtext {
+  border-radius: 10px !important;
+}
+
+.p-select {
+  border-radius: 10px !important;
+}
