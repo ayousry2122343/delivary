@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "Delivary",
+    "tagline": "Everything delivered to your door",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "home": "Home",
+    "orders": "My Orders",
+    "profile": "Account",
+    "search": "Search for a restaurant or product..."
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "phone": "Phone Number",
+    "otp": "Verification Code",
+    "sendOtp": "Send Code",
+    "verifyOtp": "Verify",
+    "welcome": "Welcome to Delivary",
+    "loginSubtitle": "Enter your phone number to get started",
+    "otpSent": "Verification code sent",
+    "otpSubtitle": "Enter the code sent to {phone}",
+    "invalidOtp": "Invalid verification code",
+    "resendOtp": "Resend",
+    "editPhone": "Change number"
+  },
+  "home": {
+    "greeting": "Hi {name}",
+    "greetingGuest": "Welcome!",
+    "categories": "Categories",
+    "nearYou": "Near You",
+    "comingSoon": "Coming Soon",
+    "comingSoonDesc": "We're adding restaurants and shops. Stay tuned!",
+    "food": "Food",
+    "grocery": "Grocery",
+    "pharmacy": "Pharmacy",
+    "parcels": "Parcels"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Retry",
+    "language": "Language",
+    "arabic": "العربية",
+    "english": "English",
+    "back": "Back"
+  }
+}
