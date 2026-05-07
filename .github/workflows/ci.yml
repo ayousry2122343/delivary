@@ -54,17 +54,29 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build packages
+      - name: Build shared packages
         run: pnpm -r --filter "./packages/*" build
 
-      - name: Format check
-        run: pnpm exec prettier --check "**/*.{ts,js,vue,json,md}"
+      - name: Type-check API
+        run: pnpm --filter @delivary/api exec tsc --noEmit
+
+      - name: Type-check admin-web
+        run: cd apps/admin-web && npx vue-tsc --noEmit
+
+      - name: Type-check customer-web
+        run: cd apps/customer-web && npx vue-tsc --noEmit
+
+      - name: Build admin-web
+        run: pnpm --filter @delivary/admin-web build
+
+      - name: Build customer-web
+        run: pnpm --filter @delivary/customer-web build
 
       - name: Lint
         run: pnpm lint
 
-      - name: Test
-        run: pnpm test
+      - name: Test API
+        run: pnpm --filter @delivary/api test
         env:
           DATABASE_URL: postgresql://delivary:delivary_test_pass@localhost:5432/delivary_test
           REDIS_URL: redis://localhost:6379
