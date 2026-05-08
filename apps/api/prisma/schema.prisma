@@ -203,6 +203,8 @@ model User {
   ticketsEscalated SupportTicket[] @relation("ticketsEscalated")
   ticketMessages   TicketMessage[] @relation("ticketMessages")
   campaigns        Campaign[]
+  prescriptions          Prescription[]  @relation("CustomerPrescriptions")
+  verifiedPrescriptions  Prescription[]  @relation("PrescriptionVerifier")
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -451,6 +453,7 @@ model Vendor {
   promotions      Promotion[]
   reviews         Review[]
   tickets         SupportTicket[]
+  prescriptions   Prescription[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -589,6 +592,20 @@ enum ProductStatus {
   DISCONTINUED
 }
 
+enum PrescriptionStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
+enum ControlledSubstanceSchedule {
+  NONE
+  SCHEDULE_II
+  SCHEDULE_III
+  SCHEDULE_IV
+  SCHEDULE_V
+}
+
 model Product {
   id            String        @id @default(cuid())
   tenantId      String
@@ -609,6 +626,8 @@ model Product {
   isHalal       Boolean       @default(false)
   isFeatured    Boolean       @default(false)
   maxQtyPerOrder Int?
+  prescriptionRequired          Boolean                      @default(false)
+  controlledSubstanceSchedule   ControlledSubstanceSchedule  @default(NONE)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   deletedAt     DateTime?
@@ -813,6 +832,7 @@ model CartItem {
 
 enum OrderStatus {
   PENDING
+  PENDING_RX_VERIFICATION
   ACCEPTED
   PREPARING
   READY
@@ -872,6 +892,7 @@ model Order {
   couponUsages    CouponUsage[]
   review          Review?
   tickets         SupportTicket[]
+  prescriptions   OrderPrescription[]
 
   @@index([tenantId, userId])
   @@index([tenantId, vendorId])
@@ -1592,4 +1613,58 @@ model Campaign {
   @@index([tenantId, status])
   @@index([tenantId, scheduledAt])
   @@map("campaigns")
+}
+
+// ─── Pharmacy ───
+
+model Prescription {
+  id              String               @id @default(cuid())
+  tenantId        String
+  customerId      String
+  vendorId        String
+  status          PrescriptionStatus   @default(PENDING_VERIFICATION)
+  doctorName      String?
+  patientName     String
+  notes           String?
+  rejectionReason String?
+  rejectionCount  Int                  @default(0)
+  verifiedAt      DateTime?
+  verifiedBy      String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  customer        User                 @relation("CustomerPrescriptions", fields: [customerId], references: [id], onDelete: Restrict)
+  verifier        User?                @relation("PrescriptionVerifier", fields: [verifiedBy], references: [id], onDelete: SetNull)
+  vendor          Vendor               @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  images          PrescriptionImage[]
+  orderLinks      OrderPrescription[]
+
+  @@index([tenantId, customerId])
+  @@index([tenantId, vendorId, status])
+  @@map("prescriptions")
+}
+
+model PrescriptionImage {
+  id              String       @id @default(cuid())
+  prescriptionId  String
+  url             String
+  sortOrder       Int          @default(0)
+  createdAt       DateTime     @default(now())
+
+  prescription    Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId])
+  @@map("prescription_images")
+}
+
+model OrderPrescription {
+  id              String       @id @default(cuid())
+  orderId         String
+  prescriptionId  String
+
+  order           Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  prescription    Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, prescriptionId])
+  @@map("order_prescriptions")
 }
