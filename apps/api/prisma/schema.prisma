@@ -198,6 +198,10 @@ model User {
   notifications Notification[]
   consentRecords ConsentRecord[]
   dataRequests   DataRequest[]
+  ticketsCreated   SupportTicket[] @relation("ticketsCreated")
+  ticketsAssigned  SupportTicket[] @relation("ticketsAssigned")
+  ticketsEscalated SupportTicket[] @relation("ticketsEscalated")
+  ticketMessages   TicketMessage[] @relation("ticketMessages")
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -445,6 +449,7 @@ model Vendor {
   orders          Order[]
   promotions      Promotion[]
   reviews         Review[]
+  tickets         SupportTicket[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -865,6 +870,7 @@ model Order {
   payments        PaymentTransaction[]
   couponUsages    CouponUsage[]
   review          Review?
+  tickets         SupportTicket[]
 
   @@index([tenantId, userId])
   @@index([tenantId, vendorId])
@@ -1416,4 +1422,80 @@ model DriverDailyStats {
   @@unique([tenantId, driverId, date])
   @@index([tenantId, date])
   @@map("driver_daily_stats")
+}
+
+// ───────────────────────────── Support ─────────────────────────────
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TicketCategory {
+  ORDER_ISSUE
+  PAYMENT_ISSUE
+  DELIVERY_ISSUE
+  ACCOUNT_ISSUE
+  APP_BUG
+  OTHER
+}
+
+model SupportTicket {
+  id            String          @id @default(cuid())
+  tenantId      String
+  ticketNumber  String
+  category      TicketCategory
+  priority      TicketPriority  @default(MEDIUM)
+  status        TicketStatus    @default(OPEN)
+  subject       String
+  description   String
+  createdById   String
+  orderId       String?
+  vendorId      String?
+  assignedToId  String?
+  escalatedToId String?
+  resolvedAt    DateTime?
+  closedAt      DateTime?
+  escalatedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  createdBy     User            @relation("ticketsCreated", fields: [createdById], references: [id], onDelete: Restrict)
+  assignedTo    User?           @relation("ticketsAssigned", fields: [assignedToId], references: [id], onDelete: SetNull)
+  escalatedTo   User?           @relation("ticketsEscalated", fields: [escalatedToId], references: [id], onDelete: SetNull)
+  order         Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  vendor        Vendor?         @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  messages      TicketMessage[]
+
+  @@unique([tenantId, ticketNumber])
+  @@index([tenantId, status])
+  @@index([tenantId, assignedToId])
+  @@index([tenantId, createdById])
+  @@index([tenantId, vendorId])
+  @@index([tenantId, orderId])
+  @@map("support_tickets")
+}
+
+model TicketMessage {
+  id         String        @id @default(cuid())
+  ticketId   String
+  senderId   String
+  body       String
+  isInternal Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender     User          @relation("ticketMessages", fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_messages")
 }
