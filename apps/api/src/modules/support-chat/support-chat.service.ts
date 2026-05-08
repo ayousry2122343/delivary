@@ -14,7 +14,7 @@ interface AuthUser {
   role: string;
 }
 
-const STAFF_ROLES = new Set([
+const STAFF_ROLES: Set<string> = new Set([
   UserRole.SUPPORT_AGENT,
   UserRole.TENANT_ADMIN,
   UserRole.PLATFORM_SUPER_ADMIN,
