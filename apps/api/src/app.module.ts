@@ -21,6 +21,8 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { DriversModule } from './modules/drivers/drivers.module';
 import { DispatchModule } from './modules/dispatch/dispatch.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { WalletModule } from './modules/wallet/wallet.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -47,6 +49,8 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     DriversModule,
     DispatchModule,
     RealtimeModule,
+    PaymentsModule,
+    WalletModule,
   ],
   controllers: [AppController],
   providers: [AppService],

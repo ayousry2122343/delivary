@@ -48,6 +48,8 @@ model Tenant {
   categories      Category[]
   driverProfiles  DriverProfile[]
   dispatches      DispatchAssignment[]
+  payments        PaymentTransaction[]
+  wallets         WalletAccount[]
 
   @@map("tenants")
   @@index([status])
@@ -186,6 +188,8 @@ model User {
   carts         Cart[]
   orders        Order[]
   driverProfile DriverProfile?
+  payments      PaymentTransaction[]
+  wallets       WalletAccount[]
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -848,6 +852,7 @@ model Order {
   items           OrderItem[]
   statusHistory   OrderStatusHistory[]
   dispatches      DispatchAssignment[]
+  payments        PaymentTransaction[]
 
   @@index([tenantId, userId])
   @@index([tenantId, vendorId])
@@ -1043,4 +1048,116 @@ model DispatchAssignment {
   @@index([tenantId, orderId])
   @@index([tenantId, driverId, status])
   @@map("dispatch_assignments")
+}
+
+// ───────────────────────────── Payments ─────────────────────────────
+
+enum PaymentGateway {
+  MOCK
+  COD
+  WALLET
+  PAYMOB
+  TAP
+  HYPERPAY
+  FAWRY
+}
+
+enum PaymentStatus {
+  INITIATED
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+model PaymentTransaction {
+  id              String         @id @default(cuid())
+  tenantId        String
+  orderId         String
+  userId          String
+  gateway         PaymentGateway
+  method          PaymentMethod
+  status          PaymentStatus  @default(INITIATED)
+  amount          Decimal        @db.Decimal(10, 2)
+  currency        String         @default("EGP")
+  gatewayRef      String?
+  gatewayResponse Json?
+  refundedAmount  Decimal        @db.Decimal(10, 2) @default(0)
+  failureReason   String?
+  paidAt          DateTime?
+  refundedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  tenant          Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order           Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, orderId])
+  @@index([tenantId, userId])
+  @@index([gatewayRef])
+  @@map("payment_transactions")
+}
+
+// ───────────────────────────── Wallet ─────────────────────────────
+
+enum WalletType {
+  CUSTOMER
+  DRIVER
+  VENDOR
+}
+
+enum WalletTransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum WalletTransactionReason {
+  TOP_UP
+  ORDER_PAYMENT
+  ORDER_REFUND
+  CASHBACK
+  DRIVER_EARNINGS
+  WITHDRAWAL
+  ADJUSTMENT
+}
+
+model WalletAccount {
+  id          String     @id @default(cuid())
+  tenantId    String
+  userId      String
+  type        WalletType
+  balance     Decimal    @db.Decimal(12, 2) @default(0)
+  currency    String     @default("EGP")
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+
+  @@unique([tenantId, userId, type])
+  @@map("wallet_accounts")
+}
+
+model WalletTransaction {
+  id          String                  @id @default(cuid())
+  walletId    String
+  type        WalletTransactionType
+  reason      WalletTransactionReason
+  amount      Decimal                 @db.Decimal(12, 2)
+  balanceBefore Decimal               @db.Decimal(12, 2)
+  balanceAfter  Decimal               @db.Decimal(12, 2)
+  referenceId String?
+  referenceType String?
+  note        String?
+  createdAt   DateTime                @default(now())
+
+  wallet      WalletAccount           @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+  @@index([referenceId])
+  @@map("wallet_transactions")
 }
