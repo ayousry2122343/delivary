@@ -5,7 +5,7 @@ import { TenantContextService } from '../../infrastructure/cls/tenant-context.se
 import { DashboardQueryDto } from './dto/dashboard-query.dto';
 import { TimeSeriesQueryDto } from './dto/time-series-query.dto';
 
-interface DashboardResult {
+export interface DashboardResult {
   orderCount: number;
   revenue: number;
   avgDeliveryMinutes: number | null;
@@ -15,14 +15,14 @@ interface DashboardResult {
   topProducts: Array<{ productId: string; name: string; quantity: number; revenue: number }>;
 }
 
-interface DriverDashboardResult {
+export interface DriverDashboardResult {
   deliveryCount: number;
   totalEarnings: number;
   avgRating: number | null;
   avgDeliveryMinutes: number | null;
 }
 
-interface TimeSeriesPoint {
+export interface TimeSeriesPoint {
   date: string;
   orderCount: number;
   revenue: number;
@@ -30,7 +30,7 @@ interface TimeSeriesPoint {
   avgRating: number | null;
 }
 
-interface RankingItem {
+export interface RankingItem {
   id: string;
   name: string;
   revenue: number;
