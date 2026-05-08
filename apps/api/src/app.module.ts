@@ -27,6 +27,7 @@ import { PromotionsModule } from './modules/promotions/promotions.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SearchModule } from './modules/search/search.module';
+import { ComplianceModule } from './modules/compliance/compliance.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -59,6 +60,7 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     ReviewsModule,
     NotificationsModule,
     SearchModule,
+    ComplianceModule,
   ],
   controllers: [AppController],
   providers: [AppService],
