@@ -20,7 +20,8 @@ import { ExpressConfigService } from './services/express-config.service';
 import { InventoryService } from './services/inventory.service';
 import { BatchDispatchService } from './services/batch-dispatch.service';
 import { TenantContextService } from '../../infrastructure/cls/tenant-context.service';
-import { BatchRespondDto, BatchListQueryDto } from './dto/batch-dispatch.dto';
+import { BatchRespondDto, BatchListQueryDto, SlaReportQueryDto, LateOrdersQueryDto } from './dto/batch-dispatch.dto';
+import { ExpressSlaService } from './services/express-sla.service';
 import {
   UpdateZoneExpressDto,
   UpdateBranchExpressDto,
@@ -45,6 +46,7 @@ export class QuickCommerceController {
     private readonly inventory: InventoryService,
     private readonly batchDispatch: BatchDispatchService,
     private readonly tenantCtx: TenantContextService,
+    private readonly expressSla: ExpressSlaService,
   ) {}
 
   // ─── Express Config ───
@@ -205,5 +207,22 @@ export class QuickCommerceController {
   ) {
     const tenantId = this.tenantCtx.getTenantId()!;
     return { data: await this.batchDispatch.completeBatchOrder(batchId, orderId, tenantId) };
+  }
+
+  // ─── SLA Reports ───
+
+  @Get('sla/report')
+  @Roles(UserRole.TENANT_ADMIN)
+  @ApiOperation({ summary: 'Express SLA compliance report' })
+  async getSlaReport(@Query() query: SlaReportQueryDto) {
+    return { data: await this.expressSla.getSlaReport(query.from, query.to) };
+  }
+
+  @Get('sla/late-orders')
+  @Roles(UserRole.TENANT_ADMIN)
+  @ApiOperation({ summary: 'List late express orders' })
+  async getLateOrders(@Query() query: LateOrdersQueryDto) {
+    const result = await this.expressSla.getLateOrders(query.from, query.to, query.page, query.limit);
+    return { data: result.data, meta: { total: result.total } };
   }
 }
