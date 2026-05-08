@@ -251,15 +251,6 @@ describe('Cart (e2e)', () => {
   });
 
   it('DELETE /cart/items/:itemId — remove item → 204 (cart auto-deleted if last)', async () => {
-    // Add a second product then remove the first item
-    const prod2 = await request(app.getHttpServer())
-      .post('/api/v1/catalog/products')
-      .set('X-Tenant-Slug', slug)
-      .set('Authorization', `Bearer ${customerToken}`)
-      // CUSTOMER can't create products — use admin route via prisma directly
-      .expect(403);
-
-    // Instead, just remove the item
     await request(app.getHttpServer())
       .delete(`/api/v1/cart/items/${cartItemId}`)
       .set('X-Tenant-Slug', slug)

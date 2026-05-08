@@ -26,7 +26,6 @@ describe('Customers (e2e)', () => {
   let customerToken: string;
   let customerId: string;
   let vendorId: string;
-  let productId: string;
   let addressId: string;
   let favoriteId: string;
 
@@ -98,7 +97,7 @@ describe('Customers (e2e)', () => {
         basePrice: 49.99,
       })
       .expect(201);
-    productId = prodRes.body.data.id;
+    void prodRes.body.data.id;
 
     // 3. Create CUSTOMER via phone OTP flow
     const phone = `+2012${Date.now().toString().slice(-8)}`;

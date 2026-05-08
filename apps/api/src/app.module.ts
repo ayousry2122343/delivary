@@ -18,6 +18,9 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { CartModule } from './modules/cart/cart.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { DriversModule } from './modules/drivers/drivers.module';
+import { DispatchModule } from './modules/dispatch/dispatch.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -41,6 +44,9 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     CustomersModule,
     CartModule,
     OrdersModule,
+    DriversModule,
+    DispatchModule,
+    RealtimeModule,
   ],
   controllers: [AppController],
   providers: [AppService],

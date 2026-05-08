@@ -46,6 +46,8 @@ model Tenant {
   usage           TenantUsage[]
   vendors         Vendor[]
   categories      Category[]
+  driverProfiles  DriverProfile[]
+  dispatches      DispatchAssignment[]
 
   @@map("tenants")
   @@index([status])
@@ -114,6 +116,8 @@ model DeliveryZone {
 
   city            City @relation(fields: [cityId], references: [id], onDelete: Restrict)
   branches        VendorBranch[]
+  driverProfiles  DriverProfile[]
+  driverShifts    DriverShift[]
 
   @@unique([cityId, code])
   @@index([cityId, status])
@@ -181,6 +185,7 @@ model User {
   favorites     CustomerFavorite[]
   carts         Cart[]
   orders        Order[]
+  driverProfile DriverProfile?
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -830,6 +835,7 @@ model Order {
   cancelledAt     DateTime?
   cancelReason    String?
   cancelledBy     String?       // userId of who cancelled
+  driverId        String?
   estimatedPrepMins Int?
   estimatedDeliveryMins Int?
   createdAt       DateTime      @default(now())
@@ -841,6 +847,7 @@ model Order {
   address         CustomerAddress? @relation(fields: [addressId], references: [id], onDelete: SetNull)
   items           OrderItem[]
   statusHistory   OrderStatusHistory[]
+  dispatches      DispatchAssignment[]
 
   @@index([tenantId, userId])
   @@index([tenantId, vendorId])
@@ -884,4 +891,156 @@ model OrderStatusHistory {
 
   @@index([orderId])
   @@map("order_status_history")
+}
+
+// ───────────────────────────── Drivers ─────────────────────────────
+
+enum DriverStatus {
+  PENDING_ONBOARDING
+  DOCUMENTS_SUBMITTED
+  APPROVED
+  SUSPENDED
+  BANNED
+}
+
+enum DriverAvailability {
+  OFFLINE
+  ONLINE
+  BUSY
+}
+
+enum VehicleType {
+  BICYCLE
+  MOTORCYCLE
+  CAR
+  VAN
+}
+
+enum DriverDocumentType {
+  NATIONAL_ID
+  DRIVERS_LICENSE
+  VEHICLE_REGISTRATION
+  VEHICLE_INSURANCE
+  CRIMINAL_RECORD
+}
+
+model DriverProfile {
+  id              String             @id @default(cuid())
+  tenantId        String
+  userId          String             @unique
+  status          DriverStatus       @default(PENDING_ONBOARDING)
+  availability    DriverAvailability @default(OFFLINE)
+  currentLat      Decimal?           @db.Decimal(10, 7)
+  currentLng      Decimal?           @db.Decimal(10, 7)
+  lastLocationAt  DateTime?
+  zoneId          String?
+  totalDeliveries Int                @default(0)
+  averageRating   Decimal?           @db.Decimal(3, 2)
+  totalRatings    Int                @default(0)
+  acceptanceRate  Decimal?           @db.Decimal(5, 2)
+  completionRate  Decimal?           @db.Decimal(5, 2)
+  onboardedAt     DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zone            DeliveryZone?      @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  vehicles        DriverVehicle[]
+  documents       DriverDocument[]
+  shifts          DriverShift[]
+  assignments     DispatchAssignment[]
+
+  @@index([tenantId, availability])
+  @@index([tenantId, status])
+  @@map("driver_profiles")
+}
+
+model DriverVehicle {
+  id          String      @id @default(cuid())
+  driverId    String
+  type        VehicleType
+  plateNumber String
+  brand       String?
+  model       String?
+  color       String?
+  year        Int?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  driver      DriverProfile @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId])
+  @@map("driver_vehicles")
+}
+
+model DriverDocument {
+  id          String             @id @default(cuid())
+  driverId    String
+  type        DriverDocumentType
+  fileUrl     String
+  status      DocumentStatus     @default(PENDING)
+  reviewedBy  String?
+  reviewNote  String?
+  expiresAt   DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  driver      DriverProfile      @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@unique([driverId, type])
+  @@map("driver_documents")
+}
+
+model DriverShift {
+  id        String    @id @default(cuid())
+  driverId  String
+  zoneId    String?
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+  earnings  Decimal   @db.Decimal(10, 2) @default(0)
+  trips     Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  driver    DriverProfile @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  zone      DeliveryZone? @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+
+  @@index([driverId, startedAt])
+  @@map("driver_shifts")
+}
+
+// ───────────────────────────── Dispatch ─────────────────────────────
+
+enum DispatchStatus {
+  SEARCHING
+  OFFERED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+model DispatchAssignment {
+  id          String         @id @default(cuid())
+  tenantId    String
+  orderId     String
+  driverId    String?
+  status      DispatchStatus @default(SEARCHING)
+  attempt     Int            @default(1)
+  distanceKm  Decimal?       @db.Decimal(8, 2)
+  offeredAt   DateTime?
+  respondedAt DateTime?
+  expiresAt   DateTime?
+  note        String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  driver      DriverProfile? @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, orderId])
+  @@index([tenantId, driverId, status])
+  @@map("dispatch_assignments")
 }
