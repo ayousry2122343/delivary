@@ -35,6 +35,11 @@ export class CreateOrderDto {
   @IsOptional()
   @IsDateString()
   scheduledAt?: string;
+
+  @ApiPropertyOptional({ description: 'Prescription ID for pharmacy orders' })
+  @IsOptional()
+  @IsString()
+  prescriptionId?: string;
 }
 
 export class UpdateOrderStatusDto {

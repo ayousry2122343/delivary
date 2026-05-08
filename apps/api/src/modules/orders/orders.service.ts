@@ -8,6 +8,7 @@ import type { Order, OrderItem, OrderStatusHistory } from '@prisma/client';
 import { Prisma, OrderStatus, PaymentMethod } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { TenantContextService } from '../../infrastructure/cls/tenant-context.service';
+import { PrescriptionsService } from '../pharmacy/services/prescriptions.service';
 import {
   CreateOrderDto,
   UpdateOrderStatusDto,
@@ -19,6 +20,7 @@ import {
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   PENDING: ['ACCEPTED', 'CANCELLED'],
+  PENDING_RX_VERIFICATION: ['ACCEPTED', 'CANCELLED'],
   ACCEPTED: ['PREPARING', 'CANCELLED'],
   PREPARING: ['READY', 'CANCELLED'],
   READY: ['PICKED_UP'],
@@ -43,6 +45,7 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tenantCtx: TenantContextService,
+    private readonly prescriptionsService: PrescriptionsService,
   ) {}
 
   async createFromCart(
@@ -56,7 +59,14 @@ export class OrdersService {
       include: {
         items: {
           include: {
-            product: { select: { nameEn: true, nameAr: true } },
+            product: {
+              select: {
+                nameEn: true,
+                nameAr: true,
+                prescriptionRequired: true,
+                controlledSubstanceSchedule: true,
+              },
+            },
           },
         },
         vendor: { select: { id: true } },
@@ -65,6 +75,21 @@ export class OrdersService {
     });
     if (!cart) throw new NotFoundException('Cart not found');
     if (cart.items.length === 0) throw new BadRequestException('Cart is empty');
+
+    const needsRx = cart.items.some(
+      (item) =>
+        item.product.prescriptionRequired ||
+        item.product.controlledSubstanceSchedule !== 'NONE',
+    );
+
+    if (needsRx) {
+      if (!dto.prescriptionId) {
+        throw new BadRequestException(
+          'A prescription ID is required for orders containing prescription-required products',
+        );
+      }
+      await this.prescriptionsService.validateForOrder(dto.prescriptionId, tenantId);
+    }
 
     const orderNumber = `ORD-${Date.now()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
 
@@ -99,7 +124,7 @@ export class OrdersService {
           vendorId: cart.vendorId,
           branchId: cart.branchId,
           addressId: dto.addressId ?? null,
-          status: OrderStatus.PENDING,
+          status: needsRx ? OrderStatus.PENDING_RX_VERIFICATION : OrderStatus.PENDING,
           paymentMethod: dto.paymentMethod ?? PaymentMethod.COD,
           subtotal,
           deliveryFee,
@@ -131,10 +156,16 @@ export class OrdersService {
         data: {
           orderId: created.id,
           fromStatus: null,
-          toStatus: OrderStatus.PENDING,
+          toStatus: needsRx ? OrderStatus.PENDING_RX_VERIFICATION : OrderStatus.PENDING,
           changedBy: userId,
         },
       });
+
+      if (needsRx && dto.prescriptionId) {
+        await tx.orderPrescription.create({
+          data: { orderId: created.id, prescriptionId: dto.prescriptionId },
+        });
+      }
 
       await tx.cart.delete({ where: { id: cart.id } });
 
@@ -312,7 +343,11 @@ export class OrdersService {
     });
     if (!order) throw new NotFoundException(`Order ${id} not found`);
 
-    if (order.status !== 'PENDING' && order.status !== 'ACCEPTED') {
+    if (
+      order.status !== 'PENDING' &&
+      order.status !== 'PENDING_RX_VERIFICATION' &&
+      order.status !== 'ACCEPTED'
+    ) {
       throw new BadRequestException(
         `Cannot cancel order in ${order.status} status`,
       );
