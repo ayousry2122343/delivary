@@ -23,6 +23,10 @@ import { DispatchModule } from './modules/dispatch/dispatch.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { WalletModule } from './modules/wallet/wallet.module';
+import { PromotionsModule } from './modules/promotions/promotions.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { SearchModule } from './modules/search/search.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -51,6 +55,10 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     RealtimeModule,
     PaymentsModule,
     WalletModule,
+    PromotionsModule,
+    ReviewsModule,
+    NotificationsModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [AppService],

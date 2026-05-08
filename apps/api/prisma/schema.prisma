@@ -50,6 +50,9 @@ model Tenant {
   dispatches      DispatchAssignment[]
   payments        PaymentTransaction[]
   wallets         WalletAccount[]
+  promotions      Promotion[]
+  reviews         Review[]
+  notifications   Notification[]
 
   @@map("tenants")
   @@index([status])
@@ -190,6 +193,9 @@ model User {
   driverProfile DriverProfile?
   payments      PaymentTransaction[]
   wallets       WalletAccount[]
+  couponUsages  CouponUsage[]
+  reviews       Review[]
+  notifications Notification[]
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -435,6 +441,8 @@ model Vendor {
   favorites       CustomerFavorite[]
   carts           Cart[]
   orders          Order[]
+  promotions      Promotion[]
+  reviews         Review[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -853,6 +861,8 @@ model Order {
   statusHistory   OrderStatusHistory[]
   dispatches      DispatchAssignment[]
   payments        PaymentTransaction[]
+  couponUsages    CouponUsage[]
+  review          Review?
 
   @@index([tenantId, userId])
   @@index([tenantId, vendorId])
@@ -1160,4 +1170,128 @@ model WalletTransaction {
   @@index([walletId, createdAt])
   @@index([referenceId])
   @@map("wallet_transactions")
+}
+
+// ───────────────────────────── Promotions ─────────────────────────────
+
+enum PromotionType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_DELIVERY
+  BOGO
+}
+
+enum PromotionStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  DISABLED
+}
+
+model Promotion {
+  id              String          @id @default(cuid())
+  tenantId        String
+  code            String
+  type            PromotionType
+  status          PromotionStatus @default(DRAFT)
+  descriptionEn   String?
+  descriptionAr   String?
+  discountValue   Decimal         @db.Decimal(10, 2)
+  minOrderValue   Decimal         @db.Decimal(10, 2) @default(0)
+  maxDiscount     Decimal?        @db.Decimal(10, 2)
+  maxUsageTotal   Int?
+  maxUsagePerUser Int             @default(1)
+  usageCount      Int             @default(0)
+  vendorId        String?
+  startsAt        DateTime
+  expiresAt       DateTime
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vendor          Vendor?         @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  usages          CouponUsage[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+  @@map("promotions")
+}
+
+model CouponUsage {
+  id          String   @id @default(cuid())
+  promotionId String
+  userId      String
+  orderId     String
+  discount    Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([promotionId, userId])
+  @@map("coupon_usages")
+}
+
+// ───────────────────────────── Reviews ─────────────────────────────
+
+model Review {
+  id              String   @id @default(cuid())
+  tenantId        String
+  orderId         String   @unique
+  userId          String
+  vendorId        String
+  driverId        String?
+  foodRating      Int
+  packagingRating Int?
+  deliveryRating  Int?
+  overallRating   Decimal  @db.Decimal(3, 2)
+  comment         String?
+  vendorReply     String?
+  repliedAt       DateTime?
+  isVisible       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor          Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, vendorId])
+  @@index([tenantId, userId])
+  @@map("reviews")
+}
+
+// ───────────────────────────── Notifications ─────────────────────────────
+
+enum NotificationType {
+  ORDER_STATUS
+  PROMOTION
+  SYSTEM
+  DRIVER_ASSIGNMENT
+  PAYMENT
+  REVIEW
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  tenantId  String
+  userId    String
+  type      NotificationType
+  titleEn   String
+  titleAr   String
+  bodyEn    String
+  bodyAr    String
+  dataJson  Json             @default("{}")
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, isRead])
+  @@index([tenantId, createdAt])
+  @@map("notifications")
 }
