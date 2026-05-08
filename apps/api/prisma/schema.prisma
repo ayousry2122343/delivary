@@ -85,6 +85,7 @@ model City {
 
   country     Country @relation(fields: [countryId], references: [id], onDelete: Restrict)
   zones       DeliveryZone[]
+  customerAddresses CustomerAddress[]
 
   @@unique([countryId, code])
   @@index([countryId, isActive])
@@ -176,6 +177,10 @@ model User {
   refreshTokens RefreshToken[]
   deviceTokens  DeviceToken[]
   ownedVendors  Vendor[]   @relation("VendorOwner")
+  addresses     CustomerAddress[]
+  favorites     CustomerFavorite[]
+  carts         Cart[]
+  orders        Order[]
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -418,6 +423,9 @@ model Vendor {
   branches        VendorBranch[]
   documents       VendorDocument[]
   categories      Category[]
+  favorites       CustomerFavorite[]
+  carts           Cart[]
+  orders          Order[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -454,6 +462,8 @@ model VendorBranch {
   zone            DeliveryZone? @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
   workingHours    VendorWorkingHours[]
   products        ProductAvailability[]
+  carts           Cart[]
+  orders          Order[]
 
   @@index([tenantId, vendorId])
   @@index([vendorId, status])
@@ -583,6 +593,9 @@ model Product {
   modifierGroups ModifierGroup[]
   variants      ProductVariant[]
   availability  ProductAvailability[]
+  favorites     CustomerFavorite[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
 
   @@index([tenantId, vendorId])
   @@index([tenantId, categoryId])
@@ -657,6 +670,8 @@ model ProductVariant {
   updatedAt DateTime @updatedAt
 
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+  orderItems OrderItem[]
 
   @@index([productId])
   @@map("product_variants")
@@ -676,4 +691,197 @@ model ProductAvailability {
   @@unique([productId, branchId])
   @@index([branchId])
   @@map("product_availability")
+}
+
+// ───────────────────────────── Customers ───────────────────────────
+
+model CustomerAddress {
+  id          String   @id @default(cuid())
+  tenantId    String
+  userId      String
+  label       String   @default("Home") // Home, Work, Other
+  addressEn   String?
+  addressAr   String?
+  landmark    String?
+  latitude    Decimal  @db.Decimal(10, 7)
+  longitude   Decimal  @db.Decimal(10, 7)
+  floor       String?
+  apartment   String?
+  building    String?
+  street      String?
+  cityId      String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city        City?    @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  orders      Order[]
+
+  @@index([tenantId, userId])
+  @@map("customer_addresses")
+}
+
+model CustomerFavorite {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  vendorId  String?
+  productId String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor    Vendor?  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vendorId])
+  @@unique([userId, productId])
+  @@index([tenantId, userId])
+  @@map("customer_favorites")
+}
+
+// ───────────────────────────── Cart ────────────────────────────────
+
+model Cart {
+  id              String    @id @default(cuid())
+  tenantId        String
+  userId          String
+  vendorId        String
+  branchId        String?
+  specialNotes    String?
+  scheduledAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor          Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  branch          VendorBranch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  items           CartItem[]
+
+  @@unique([tenantId, userId, vendorId])
+  @@index([tenantId, userId])
+  @@map("carts")
+}
+
+model CartItem {
+  id              String   @id @default(cuid())
+  cartId          String
+  productId       String
+  variantId       String?
+  quantity        Int      @default(1)
+  unitPrice       Decimal  @db.Decimal(10, 2)
+  specialNotes    String?
+  modifiersJson   Json     @default("[]") // [{modifierId, nameEn, nameAr, price}]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  cart            Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant         ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([cartId])
+  @@map("cart_items")
+}
+
+// ───────────────────────────── Orders ──────────────────────────────
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PREPARING
+  READY
+  PICKED_UP
+  ON_THE_WAY
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  COD
+  CARD
+  WALLET
+  ONLINE
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  tenantId        String
+  orderNumber     String        @unique
+  userId          String
+  vendorId        String
+  branchId        String?
+  addressId       String?
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod @default(COD)
+  subtotal        Decimal       @db.Decimal(10, 2)
+  deliveryFee     Decimal       @db.Decimal(10, 2) @default(0)
+  discount        Decimal       @db.Decimal(10, 2) @default(0)
+  tax             Decimal       @db.Decimal(10, 2) @default(0)
+  total           Decimal       @db.Decimal(10, 2)
+  currency        String        @default("EGP")
+  specialNotes    String?
+  scheduledAt     DateTime?
+  acceptedAt      DateTime?
+  preparedAt      DateTime?
+  pickedUpAt      DateTime?
+  deliveredAt     DateTime?
+  cancelledAt     DateTime?
+  cancelReason    String?
+  cancelledBy     String?       // userId of who cancelled
+  estimatedPrepMins Int?
+  estimatedDeliveryMins Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  vendor          Vendor        @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  branch          VendorBranch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  address         CustomerAddress? @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  statusHistory   OrderStatusHistory[]
+
+  @@index([tenantId, userId])
+  @@index([tenantId, vendorId])
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id            String   @id @default(cuid())
+  orderId       String
+  productId     String
+  variantId     String?
+  nameEn        String
+  nameAr        String
+  quantity      Int
+  unitPrice     Decimal  @db.Decimal(10, 2)
+  totalPrice    Decimal  @db.Decimal(10, 2)
+  specialNotes  String?
+  modifiersJson Json     @default("[]")
+  createdAt     DateTime @default(now())
+
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  fromStatus OrderStatus?
+  toStatus  OrderStatus
+  changedBy String?     // userId
+  note      String?
+  createdAt DateTime    @default(now())
+
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_status_history")
 }

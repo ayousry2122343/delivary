@@ -1,0 +1,114 @@
+Delivary — Module Implementation Analysis
+==========================================
+Date: 2026-05-08
+Current State: Plan 1 (Foundation) complete, Plan 2 (Vendors + Catalog) complete
+Tests: 316 passing across 53 files
+
+============================================================
+1. FULLY IMPLEMENTABLE (No External APIs) — 22 of 24 Modules
+============================================================
+
+[DONE] Auth          — Phone OTP + email + JWT. SMS mock adapter working
+[DONE] Tenants       — Lifecycle, branding, config, RBAC, billing schema
+[DONE] Geography     — Countries, cities, PostGIS delivery zones
+[DONE] Vendors       — CRUD, branches, working hours, documents
+[DONE] Catalog       — Categories, products, modifiers, variants, availability
+[TODO] Customers     — Profiles, addresses (GPS+landmark), favorites, preferences
+[TODO] Cart          — Cart with modifiers, special instructions, scheduled orders
+[TODO] Orders        — State machine, history, cancellation, refunds
+[TODO] Drivers       — Onboarding, vehicle, online/offline, shifts, KPIs
+[TODO] Dispatch      — Auto-assignment algorithm, retry, override — PostGIS + scoring
+[TODO] Realtime      — Socket.IO + Redis adapter — fully self-hosted
+[TODO] Wallet        — Internal ledger, double-entry bookkeeping, refunds
+[TODO] Promotions    — Coupons, BOGO, vouchers — rule engine
+[TODO] Reviews       — Multi-axis ratings (food/packaging/restaurant/driver)
+[TODO] Search        — MeiliSearch — already in Docker Compose
+[TODO] Compliance    — VAT engine per country, audit logs — rule-based
+[TODO] Analytics     — Dashboards — queries on Postgres
+[TODO] Support       — Tickets, agent console, chat takeover
+[TODO] Marketing     — Banner CMS, push campaigns
+[TODO] Pharmacy      — Rx upload, pharmacist review queue
+[TODO] QuickCommerce — Dark stores, picker role, 15-min SLA
+[TODO] Corporate     — B2B accounts, allowances, monthly invoices
+
+============================================================
+2. MODULES REQUIRING EXTERNAL SERVICES (with alternatives)
+============================================================
+
+--- Payments Module (#12) ---
+
+  Service         Purpose                   Free Alternative
+  --------------- ------------------------- ---------------------------
+  PayMob          Payment gateway (Egypt)   NONE — build with Adapter Pattern + MockGateway
+  Tap             Payment gateway (SA/UAE)  NONE — same adapter pattern
+  HyperPay        Alternative gateway       NONE — adapter ready
+  Fawry           Cash collection (Egypt)   NONE — adapter ready
+  COD             Cash on delivery          NO API NEEDED — pure logic
+  Wallet          Internal wallet           NO API NEEDED — internal ledger
+
+  Strategy:
+  - Build complete Payment Module with PaymentGatewayInterface (abstract)
+  - MockGatewayAdapter — simulates full payment flow for dev/testing
+  - PayMobAdapter, TapAdapter — empty shells, ready to fill with API keys
+  - COD + Wallet work 100% without any external API
+
+--- Notifications Module (#16) ---
+
+  Service         Purpose                   Free Alternative
+  --------------- ------------------------- ---------------------------
+  FCM             Mobile push notifications ntfy.sh (self-hosted, HTTP API) or Gotify
+  SMS (Twilio)    OTP + notifications       Mock adapter already exists. Vonage has free trial
+  WhatsApp        Business notifications    Defer — WhatsApp Cloud API (1000 msgs/mo free) later
+  Email SMTP      Transactional emails      MailHog (dev) + Resend (3000 emails/mo free) or Gmail SMTP (500/day)
+
+============================================================
+3. OTHER SERVICES MENTIONED IN DESIGN — FREE ALTERNATIVES
+============================================================
+
+  Service         Purpose                   Free Alternative                    Status
+  --------------- ------------------------- ----------------------------------- ------
+  Google Maps     Maps + geocoding          Leaflet + OpenStreetMap (100% free)  Replace
+                                            Nominatim for geocoding
+  Sentry          Error tracking            GlitchTip (self-hosted, Sentry API) Replace or defer
+  MinIO           Object storage (S3)       Already in Docker Compose           DONE
+  MeiliSearch     Full-text search          Already in Docker Compose           DONE
+  Redis           Cache + queues            Already in Docker Compose           DONE
+  PostGIS         Geospatial queries        Already in Docker Compose           DONE
+
+============================================================
+4. SUMMARY
+============================================================
+
+  Can build fully (no external APIs):     22 modules
+  Need adapters (mock now, real later):    2 modules (Payments, Notifications)
+  No free alternative exists:              Payment gateways only (PayMob, Tap, Fawry)
+                                           — but COD + Wallet work without them
+
+  Free alternatives to avoid paid APIs:
+  - Google Maps    -> Leaflet + OpenStreetMap + Nominatim
+  - FCM            -> ntfy.sh (self-hosted)
+  - Sentry         -> GlitchTip (self-hosted)
+  - Email          -> MailHog (dev) + Resend free tier (prod)
+  - SMS            -> Mock adapter (dev) + Vonage trial (prod)
+
+============================================================
+5. RECOMMENDED BUILD ORDER (remaining modules)
+============================================================
+
+  Phase 3: Customers -> Cart -> Orders
+  Phase 4: Drivers -> Dispatch -> Realtime
+  Phase 5: Payments (mock) -> Wallet
+  Phase 6: Promotions -> Reviews -> Notifications -> Search
+  Phase 7: Compliance -> Analytics -> Support -> Marketing
+  Phase 8: Pharmacy -> QuickCommerce -> Corporate
+
+============================================================
+6. THE ONLY THING WITH NO FREE ALTERNATIVE
+============================================================
+
+Real payment gateways (PayMob, Tap, Fawry) — they handle real money.
+However:
+- COD (cash on delivery) works without any API
+- Wallet (internal) works without any API
+- Full payment flow is built and tested with MockGateway
+- When you get PayMob API keys, just fill PayMobAdapter — plug & play

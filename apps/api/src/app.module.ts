@@ -15,6 +15,9 @@ import { TenantResolverMiddleware } from './modules/tenants/tenant-resolver.midd
 import { GeographyModule } from './modules/geography/geography.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { CartModule } from './modules/cart/cart.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 
@@ -35,6 +38,9 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     GeographyModule,
     VendorsModule,
     CatalogModule,
+    CustomersModule,
+    CartModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
