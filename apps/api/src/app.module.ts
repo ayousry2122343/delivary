@@ -29,6 +29,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { SearchModule } from './modules/search/search.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { TicketsModule } from './modules/tickets/tickets.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -65,6 +66,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     SearchModule,
     ComplianceModule,
     AnalyticsModule,
+    TicketsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

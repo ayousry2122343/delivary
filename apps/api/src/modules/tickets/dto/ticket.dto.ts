@@ -18,17 +18,17 @@ export class CreateTicketDto {
   @IsString()
   @MinLength(5)
   @MaxLength(200)
-  subject: string;
+  subject!: string;
 
   @ApiProperty({ minLength: 10, maxLength: 2000 })
   @IsString()
   @MinLength(10)
   @MaxLength(2000)
-  description: string;
+  description!: string;
 
   @ApiProperty({ enum: TicketCategory })
   @IsEnum(TicketCategory)
-  category: TicketCategory;
+  category!: TicketCategory;
 
   @ApiPropertyOptional({ enum: TicketPriority, default: 'MEDIUM' })
   @IsOptional()
@@ -87,11 +87,11 @@ export class TicketListQueryDto {
 export class AssignTicketDto {
   @ApiProperty()
   @IsString()
-  assignedToId: string;
+  assignedToId!: string;
 }
 
 export class UpdatePriorityDto {
   @ApiProperty({ enum: TicketPriority })
   @IsEnum(TicketPriority)
-  priority: TicketPriority;
+  priority!: TicketPriority;
 }
