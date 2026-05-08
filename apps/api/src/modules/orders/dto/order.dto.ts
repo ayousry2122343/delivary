@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsEnum,
   IsNumber,
+  IsBoolean,
   IsDateString,
   Min,
   Max,
@@ -40,6 +41,11 @@ export class CreateOrderDto {
   @IsOptional()
   @IsString()
   prescriptionId?: string;
+
+  @ApiPropertyOptional({ description: 'Request express delivery', default: false })
+  @IsOptional()
+  @IsBoolean()
+  isExpress?: boolean;
 }
 
 export class UpdateOrderStatusDto {

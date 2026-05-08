@@ -9,6 +9,8 @@ import { Prisma, OrderStatus, PaymentMethod } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { TenantContextService } from '../../infrastructure/cls/tenant-context.service';
 import { PrescriptionsService } from '../pharmacy/services/prescriptions.service';
+import { QuickCommerceHooksService } from '../quick-commerce/services/quick-commerce-hooks.service';
+import { ExpressConfigService } from '../quick-commerce/services/express-config.service';
 import {
   CreateOrderDto,
   UpdateOrderStatusDto,
@@ -46,6 +48,8 @@ export class OrdersService {
     private readonly prisma: PrismaService,
     private readonly tenantCtx: TenantContextService,
     private readonly prescriptionsService: PrescriptionsService,
+    private readonly qcHooks: QuickCommerceHooksService,
+    private readonly expressConfig: ExpressConfigService,
   ) {}
 
   async createFromCart(
@@ -109,11 +113,38 @@ export class OrdersService {
       }
     }
 
+    let expressSurcharge = 0;
+    if (dto.isExpress) {
+      const address = dto.addressId
+        ? await this.prisma.customerAddress.findUnique({
+            where: { id: dto.addressId },
+            select: { latitude: true, longitude: true },
+          })
+        : null;
+
+      if (!address) throw new BadRequestException('Address required for express orders');
+      if (!cart.branchId) throw new BadRequestException('Branch required for express orders');
+
+      const eligibility = await this.expressConfig.checkExpressEligibility(
+        cart.branchId,
+        Number(address.latitude),
+        Number(address.longitude),
+      );
+
+      if (!eligibility.eligible) {
+        throw new BadRequestException(eligibility.reason ?? 'Express delivery not available');
+      }
+      expressSurcharge = eligibility.surcharge ?? 0;
+      deliveryFee += expressSurcharge;
+    }
+
     const currency = 'EGP'; // default; could be derived from tenant/vendor
     const taxRate = TAX_RATES[currency] ?? 0;
     const discount = 0;
     const tax = +(subtotal * taxRate).toFixed(2);
     const total = +(subtotal + deliveryFee - discount + tax).toFixed(2);
+
+    const cartItemsForHooks = cart.items.map((i) => ({ productId: i.productId, qty: i.quantity }));
 
     const order = await this.prisma.$transaction(async (tx) => {
       const created = await tx.order.create({
@@ -134,6 +165,8 @@ export class OrdersService {
           currency,
           specialNotes: dto.specialNotes ?? cart.specialNotes ?? null,
           scheduledAt: dto.scheduledAt ? new Date(dto.scheduledAt) : cart.scheduledAt ?? null,
+          isExpress: dto.isExpress ?? false,
+          expressSurcharge: dto.isExpress ? expressSurcharge : null,
         },
       });
 
@@ -174,6 +207,18 @@ export class OrdersService {
         include: { items: true, statusHistory: true },
       });
     });
+
+    if (dto.isExpress && order.branchId) {
+      const branch = await this.prisma.vendorBranch.findUnique({
+        where: { id: order.branchId },
+        select: { deliveryZoneId: true },
+      });
+      if (branch?.deliveryZoneId) {
+        await this.qcHooks.onExpressOrderCreated(
+          order.id, order.branchId, cartItemsForHooks, branch.deliveryZoneId, tenantId,
+        ).catch(() => {});
+      }
+    }
 
     return this.toDto(order);
   }
@@ -328,6 +373,24 @@ export class OrdersService {
         include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
       });
     });
+
+    if (updated.isExpress) {
+      if (dto.status === 'ACCEPTED') {
+        await this.qcHooks.onOrderAccepted(id).catch(() => {});
+      }
+      if (dto.status === 'DELIVERED') {
+        await this.qcHooks.onOrderDelivered(id).catch(() => {});
+      }
+      if (dto.status === 'CANCELLED' && updated.branchId) {
+        const items = await this.prisma.orderItem.findMany({
+          where: { orderId: id },
+          select: { productId: true, quantity: true },
+        });
+        await this.qcHooks.onOrderCancelled(
+          id, updated.branchId, items.map((i) => ({ productId: i.productId, qty: i.quantity })),
+        ).catch(() => {});
+      }
+    }
 
     return this.toDto(updated);
   }
