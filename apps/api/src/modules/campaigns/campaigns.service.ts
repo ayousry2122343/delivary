@@ -24,12 +24,6 @@ import {
   CampaignListQueryDto,
 } from './dto/campaign.dto';
 
-interface AuthUser {
-  id: string;
-  tenantId: string | null;
-  role: string;
-}
-
 const AUDIENCE_ROLE_MAP: Record<string, UserRole | null> = {
   ALL_USERS: null,
   ALL_CUSTOMERS: UserRole.CUSTOMER,
