@@ -196,6 +196,8 @@ model User {
   couponUsages  CouponUsage[]
   reviews       Review[]
   notifications Notification[]
+  consentRecords ConsentRecord[]
+  dataRequests   DataRequest[]
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -1294,4 +1296,88 @@ model Notification {
   @@index([tenantId, userId, isRead])
   @@index([tenantId, createdAt])
   @@map("notifications")
+}
+
+// ───────────────────────────── Compliance ─────────────────────────────
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+model AuditLog {
+  id          String      @id @default(cuid())
+  tenantId    String?
+  entityType  String
+  entityId    String
+  action      AuditAction
+  performedBy String?
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json        @default("{}")
+  createdAt   DateTime    @default(now())
+
+  @@index([tenantId, entityType, entityId])
+  @@index([tenantId, performedBy])
+  @@index([tenantId, createdAt])
+  @@map("audit_logs")
+}
+
+enum ConsentType {
+  TERMS_OF_SERVICE
+  PRIVACY_POLICY
+  MARKETING_EMAILS
+  PUSH_NOTIFICATIONS
+  DATA_PROCESSING
+}
+
+model ConsentRecord {
+  id          String      @id @default(cuid())
+  tenantId    String?
+  userId      String
+  type        ConsentType
+  version     String
+  acceptedAt  DateTime    @default(now())
+  revokedAt   DateTime?
+  ipAddress   String?
+  userAgent   String?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([tenantId, type])
+  @@map("consent_records")
+}
+
+enum DataRequestType {
+  EXPORT
+  DELETION
+}
+
+enum DataRequestStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model DataRequest {
+  id            String            @id @default(cuid())
+  tenantId      String?
+  userId        String
+  type          DataRequestType
+  status        DataRequestStatus @default(PENDING)
+  requestedAt   DateTime          @default(now())
+  processedAt   DateTime?
+  completedAt   DateTime?
+  resultUrl     String?
+  errorMessage  String?
+  processedBy   String?
+
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+  @@index([tenantId, status])
+  @@map("data_requests")
 }
