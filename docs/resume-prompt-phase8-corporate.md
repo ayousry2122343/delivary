@@ -10,6 +10,26 @@ I'm building a **Delivary platform** — a multi-tenant food delivery SaaS syste
 
 **Phases 1-7 are complete. Phase 8 sub-projects 1 (Pharmacy) and 2 (QuickCommerce) are complete.** Now building sub-project 3: Corporate.
 
+### Current Status
+
+**Design and planning are COMPLETE. Implementation has NOT started.**
+
+- **Design spec**: `docs/superpowers/specs/2026-05-09-corporate-module-design.md` (approved, committed)
+- **Implementation plan**: `docs/superpowers/plans/2026-05-09-corporate-module.md` (10 tasks, committed)
+- **All 672 existing tests pass** across 88 test files
+
+### Design Decisions (Locked)
+
+| Decision | Choice |
+|----------|--------|
+| Auth model | Membership table — no new UserRole enum. CorporateMembership links CUSTOMER users to corporate accounts with role (ADMIN/MEMBER) |
+| Billing | Post-paid invoice only (NET-15/30/60). No pre-loaded wallet |
+| Spending limits | Hard rejection. No approval workflow |
+| Reporting | On-demand aggregation. No cron snapshots |
+| Vendor restrictions | ALLOW/DENY list (mutually exclusive per account) |
+| Employee linking | Both invite-by-email/phone AND manual link by userId |
+| Architecture | Single CorporateModule with 7 domain services |
+
 ### Existing Patterns
 - Module pattern: `controller → service → dto`, each module in `src/modules/<name>/`
 - Multi-tenancy via `TenantContextService` (nestjs-cls / AsyncLocalStorage)
@@ -75,76 +95,48 @@ I'm building a **Delivary platform** — a multi-tenant food delivery SaaS syste
 | 28 | **Pharmacy** | Prescription upload, pharmacist verification, controlled substance rules, order Rx flow |
 | 29 | **QuickCommerce** | Express delivery, dark store inventory, rider pooling, SLA tracking |
 
-### Pharmacy Module (Phase 8, Sub-project 1)
-- `Prescription` model (standalone, reusable, no expiry) with images
-- Verification workflow: PENDING_VERIFICATION → VERIFIED / REJECTED (max 3 resubmissions)
-- Products with `prescriptionRequired` and `controlledSubstanceSchedule` fields
-- Order creation checks for Rx-required products, requires verified prescription
-- Orders start as `PENDING_RX_VERIFICATION`, pharmacist approves → `ACCEPTED`
-- Controlled substance audit logging + TENANT_ADMIN reporting
-- 23 e2e tests across 3 test files
-
-### QuickCommerce Module (Phase 8, Sub-project 2 — just completed)
-- **ExpressConfigService**: Zone/branch express config, PostGIS eligibility check, configurable surcharge
-- **InventoryService**: Real-time stock (receive/writeOff/reserve/release/audit), low-stock cron digest at 8 AM daily
-- **BatchDispatchService**: Rider pooling (findOrCreateBatch, assignBatch, driverRespondBatch), PostGIS nearest-driver, nearest-neighbor route optimization, stale batch cron every minute
-- **ExpressSlaService**: Deadline tracking (setDeadline on ACCEPTED, checkSla on DELIVERED), breach notifications, compliance reports
-- **QuickCommerceHooksService**: Facade wiring into OrdersService lifecycle (onExpressOrderCreated, onOrderCancelled, onOrderAccepted, onOrderDelivered)
-- Schema: Extended 6 existing models + added InventoryAdjustment, RiderBatch models + AdjustmentType, BatchStatus enums
-- ~20 API endpoints under `/quick-commerce/`
-- 26 e2e tests across 4 test files
-
 ---
 
-## Task: Build Corporate Module (Phase 8, Sub-project 3)
+## Task: Implement Corporate Module (Phase 8, Sub-project 3)
 
-Corporate accounts enable businesses to set up company accounts with department-based billing, employee ordering, spending limits, and usage reporting.
+The design spec and implementation plan are already written and committed. **Start directly from implementation.**
 
-### Requirements
+### How to Execute
 
-1. **Corporate Account Management**
-   - Corporate account CRUD (company name, billing info, contact person)
-   - Department management within a corporate account
-   - Employee invitations and membership management
-   - Account status lifecycle (ACTIVE, SUSPENDED, CLOSED)
+1. Read the implementation plan: `docs/superpowers/plans/2026-05-09-corporate-module.md`
+2. Use `/superpowers:subagent-driven-development` (recommended) or `/superpowers:executing-plans` to execute the plan task by task
+3. The plan has **10 tasks** in order — follow them sequentially
 
-2. **Spending Controls**
-   - Per-employee spending limits (daily/weekly/monthly)
-   - Per-department budget allocation
-   - Corporate-level overall budget cap
-   - Configurable per-order max amount
-   - Real-time budget consumption tracking
+### Implementation Plan Summary (10 Tasks)
 
-3. **Corporate Ordering**
-   - Employees can place orders charged to corporate account
-   - Orders tagged with department and cost center
-   - Approval workflows for orders exceeding thresholds (optional)
-   - Restricted vendor lists (allow/deny specific vendors per corporate)
+| Task | Description | New Models/Files | Est. Tests |
+|------|-------------|-----------------|------------|
+| 1 | Schema — 8 new models, 7 enums, 3 relation additions | 8 models | — |
+| 2 | DTOs — All corporate data transfer objects | 6 DTO files | — |
+| 3 | CorporateAccountsService + module skeleton + controller | 1 service + module + controller + 6 stubs | 8 |
+| 4 | CorporateDepartmentsService | Replace stub | 6 |
+| 5 | CorporateMembersService (invite, link, accept) | Replace stub | 10 |
+| 6 | CorporateVendorRulesService (ALLOW/DENY) | Replace stub | 4 |
+| 7 | **CorporateOrdersService + OrdersService integration** | Replace stub + modify Orders | 12 |
+| 8 | CorporateInvoicesService (generation, statements) | Replace stub | 6 |
+| 9 | CorporateReportsService (spending, CSV) | Replace stub | 5 |
+| 10 | Full integration test + progress update | Verification | — |
 
-4. **Billing & Invoicing**
-   - Monthly consolidated invoicing per corporate account
-   - Invoice breakdown by department
-   - Payment terms (NET-15, NET-30, etc.)
-   - Statement generation (PDF or JSON)
+**Total: ~15 new source files, 7 test files, ~51 new tests**
 
-5. **Reporting**
-   - Corporate spending dashboard (by department, employee, vendor, time period)
-   - Budget utilization reports
-   - Most-ordered items/vendors per corporate
-   - Export to CSV
+### What the Corporate Module Delivers
 
-6. **Role Access**
-   - TENANT_ADMIN: manage all corporate accounts
-   - New role concept: CORPORATE_ADMIN (manages their company's account, departments, employees, budgets)
-   - CUSTOMER: if linked to a corporate, can order on corporate tab
-
-### Implementation Approach
-
-Use `/superpowers:brainstorming` to design the module. Follow the full brainstorming → spec → plan → implement flow. Use subagent-driven development for implementation.
+- **Corporate Account Management**: Company accounts with billing info, payment terms, budget caps
+- **Departments**: Subdivisions with individual budgets and codes
+- **Employee Membership**: Invite by email/phone + manual link, accept-invite auto-matching
+- **Spending Controls**: Per-employee daily/weekly/monthly limits, per-order max, department budget, corporate cap — all hard-enforced
+- **Vendor Restrictions**: ALLOW/DENY lists (mutually exclusive per account)
+- **OrdersService Integration**: Corporate orders validated, tagged, and spending tracked in real-time
+- **Invoicing**: Monthly consolidated invoices with department breakdown, payment terms, statements
+- **Reporting**: On-demand spending by dept/employee/vendor, budget utilization, top items, CSV export
+- **~25 API endpoints** under `/corporate/`
 
 ### Key Integration Points
-- **Orders module**: Corporate orders with department tagging, spending limit checks
-- **Wallet module**: Corporate wallet for pre-paid accounts, or invoice-based (post-paid)
-- **Auth module**: Employee membership linking users to corporate accounts
-- **Notifications module**: Budget alerts, invoice reminders
-- **Analytics module**: Corporate spending dashboards
+- **Orders module**: Corporate fields in CreateOrderDto, spending validation in createFromCart, reversal on cancel
+- **Auth module**: CUSTOMER users with CorporateMembership, corp admin checked at service level (not via RolesGuard)
+- **Notifications module**: Budget alerts, invoice reminders (fire-and-forget via global NotificationsService)
