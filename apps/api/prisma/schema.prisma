@@ -1381,3 +1381,39 @@ model DataRequest {
   @@index([tenantId, status])
   @@map("data_requests")
 }
+
+// ───────────────────────────── Analytics ─────────────────────────────
+
+model DailyAnalyticsSnapshot {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  vendorId            String?
+  date                DateTime
+  orderCount          Int
+  revenue             Decimal  @db.Decimal(12, 2)
+  avgDeliveryMinutes  Float?
+  avgRating           Float?
+  activeDrivers       Int
+  activeCustomers     Int
+  topProductsJson     Json     @default("[]")
+  createdAt           DateTime @default(now())
+
+  @@unique([tenantId, vendorId, date])
+  @@index([tenantId, date])
+  @@map("daily_analytics_snapshots")
+}
+
+model DriverDailyStats {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  driverId            String
+  date                DateTime
+  deliveryCount       Int
+  totalEarnings       Decimal  @db.Decimal(12, 2)
+  avgRating           Float?
+  avgDeliveryMinutes  Float?
+
+  @@unique([tenantId, driverId, date])
+  @@index([tenantId, date])
+  @@map("driver_daily_stats")
+}
