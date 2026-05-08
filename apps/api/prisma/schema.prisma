@@ -202,6 +202,7 @@ model User {
   ticketsAssigned  SupportTicket[] @relation("ticketsAssigned")
   ticketsEscalated SupportTicket[] @relation("ticketsEscalated")
   ticketMessages   TicketMessage[] @relation("ticketMessages")
+  campaigns        Campaign[]
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -1498,4 +1499,97 @@ model TicketMessage {
 
   @@index([ticketId, createdAt])
   @@map("ticket_messages")
+}
+
+// ───────────────────────────── Marketing ─────────────────────────────
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELLED
+}
+
+enum CampaignChannel {
+  PUSH
+  EMAIL
+}
+
+enum CampaignAudience {
+  ALL_USERS
+  ALL_CUSTOMERS
+  ALL_DRIVERS
+  ALL_VENDOR_OWNERS
+}
+
+enum BannerStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model EmailTemplate {
+  id          String     @id @default(cuid())
+  tenantId    String
+  name        String
+  subjectEn   String
+  subjectAr   String
+  bodyHtmlEn  String
+  bodyHtmlAr  String
+  variables   Json       @default("[]")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  campaigns   Campaign[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@map("email_templates")
+}
+
+model Banner {
+  id        String       @id @default(cuid())
+  tenantId  String
+  titleEn   String
+  titleAr   String
+  imageUrl  String
+  linkUrl   String?
+  status    BannerStatus @default(ACTIVE)
+  position  Int          @default(0)
+  startsAt  DateTime     @default(now())
+  endsAt    DateTime?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([tenantId, status])
+  @@index([tenantId, position])
+  @@map("banners")
+}
+
+model Campaign {
+  id              String            @id @default(cuid())
+  tenantId        String
+  name            String
+  channel         CampaignChannel
+  audience        CampaignAudience
+  status          CampaignStatus    @default(DRAFT)
+  titleEn         String
+  titleAr         String
+  bodyEn          String
+  bodyAr          String
+  emailTemplateId String?
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  cancelledAt     DateTime?
+  recipientCount  Int               @default(0)
+  createdById     String
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  createdBy       User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  emailTemplate   EmailTemplate?    @relation(fields: [emailTemplateId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+  @@index([tenantId, scheduledAt])
+  @@map("campaigns")
 }
