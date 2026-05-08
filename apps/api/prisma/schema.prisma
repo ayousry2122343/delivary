@@ -126,6 +126,7 @@ model DeliveryZone {
   branches       VendorBranch[]
   driverProfiles DriverProfile[]
   driverShifts   DriverShift[]
+  batches        RiderBatch[]
 
   @@unique([cityId, code])
   @@index([cityId, status])
@@ -739,8 +740,9 @@ model ProductAvailability {
   lastAuditedAt     DateTime?
   updatedAt         DateTime  @updatedAt
 
-  product Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
-  branch  VendorBranch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product     Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branch      VendorBranch          @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  adjustments InventoryAdjustment[]
 
   @@unique([productId, branchId])
   @@index([branchId])
@@ -1009,6 +1011,7 @@ model DriverProfile {
   documents   DriverDocument[]
   shifts      DriverShift[]
   assignments DispatchAssignment[]
+  batches     RiderBatch[]
 
   @@index([tenantId, availability])
   @@index([tenantId, status])
@@ -1099,6 +1102,7 @@ model DispatchAssignment {
   tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   order  Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
   driver DriverProfile? @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  batch  RiderBatch?    @relation(fields: [batchId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, orderId])
   @@index([tenantId, driverId, status])
@@ -1698,4 +1702,65 @@ model OrderPrescription {
 
   @@unique([orderId, prescriptionId])
   @@map("order_prescriptions")
+}
+
+// ───────────────────────────── QuickCommerce ─────────────────────────────
+
+enum AdjustmentType {
+  RECEIVE
+  WRITE_OFF
+  RESERVATION
+  RELEASE
+  AUDIT_CORRECTION
+}
+
+enum BatchStatus {
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model InventoryAdjustment {
+  id                    String         @id @default(cuid())
+  tenantId              String
+  productAvailabilityId String
+  type                  AdjustmentType
+  quantityChange        Int
+  quantityBefore        Int
+  quantityAfter         Int
+  reason                String?
+  referenceId           String?
+  performedBy           String?
+  createdAt             DateTime       @default(now())
+
+  productAvailability ProductAvailability @relation(fields: [productAvailabilityId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, productAvailabilityId])
+  @@index([tenantId, createdAt])
+  @@index([referenceId])
+  @@map("inventory_adjustments")
+}
+
+model RiderBatch {
+  id          String      @id @default(cuid())
+  tenantId    String
+  driverId    String?
+  zoneId      String
+  status      BatchStatus @default(PENDING)
+  maxOrders   Int         @default(3)
+  routeJson   Json?
+  assignedAt  DateTime?
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  driver      DriverProfile?       @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  zone        DeliveryZone         @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+  assignments DispatchAssignment[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, zoneId, status])
+  @@map("rider_batches")
 }
