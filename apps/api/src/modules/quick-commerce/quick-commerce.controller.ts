@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Post,
@@ -16,6 +18,9 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ExpressConfigService } from './services/express-config.service';
 import { InventoryService } from './services/inventory.service';
+import { BatchDispatchService } from './services/batch-dispatch.service';
+import { TenantContextService } from '../../infrastructure/cls/tenant-context.service';
+import { BatchRespondDto, BatchListQueryDto } from './dto/batch-dispatch.dto';
 import {
   UpdateZoneExpressDto,
   UpdateBranchExpressDto,
@@ -38,6 +43,8 @@ export class QuickCommerceController {
   constructor(
     private readonly expressConfig: ExpressConfigService,
     private readonly inventory: InventoryService,
+    private readonly batchDispatch: BatchDispatchService,
+    private readonly tenantCtx: TenantContextService,
   ) {}
 
   // ─── Express Config ───
@@ -145,5 +152,58 @@ export class QuickCommerceController {
   async getAdjustments(@Query() query: AdjustmentQueryDto) {
     const result = await this.inventory.getAdjustments(query);
     return { data: result.data, meta: { total: result.total } };
+  }
+
+  // ─── Batch Dispatch ───
+
+  @Get('batches')
+  @Roles(UserRole.TENANT_ADMIN)
+  @ApiOperation({ summary: 'List batches' })
+  async listBatches(@Query() query: BatchListQueryDto) {
+    const tenantId = this.tenantCtx.getTenantId()!;
+    const result = await this.batchDispatch.listBatches(tenantId, query);
+    return { data: result.data, meta: { total: result.total } };
+  }
+
+  @Get('batches/my-batch')
+  @Roles(UserRole.DRIVER)
+  @ApiOperation({ summary: 'Get my current batch' })
+  async getMyBatch(@CurrentUser() user: { id: string }) {
+    const tenantId = this.tenantCtx.getTenantId()!;
+    return { data: await this.batchDispatch.getMyBatch(user.id, tenantId) };
+  }
+
+  @Get('batches/:batchId')
+  @Roles(UserRole.TENANT_ADMIN, UserRole.DRIVER)
+  @ApiOperation({ summary: 'Get batch details' })
+  async getBatch(@Param('batchId') batchId: string) {
+    const tenantId = this.tenantCtx.getTenantId()!;
+    return { data: await this.batchDispatch.getBatchById(batchId, tenantId) };
+  }
+
+  @Post('batches/:batchId/respond')
+  @Roles(UserRole.DRIVER)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Accept/reject batch' })
+  async respondToBatch(
+    @Param('batchId') batchId: string,
+    @Body() dto: BatchRespondDto,
+    @CurrentUser() user: { id: string },
+  ) {
+    const tenantId = this.tenantCtx.getTenantId()!;
+    await this.batchDispatch.driverRespondBatch(user.id, batchId, dto.accept, tenantId);
+    return { data: { success: true } };
+  }
+
+  @Post('batches/:batchId/orders/:orderId/complete')
+  @Roles(UserRole.DRIVER)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mark order delivered in batch' })
+  async completeBatchOrder(
+    @Param('batchId') batchId: string,
+    @Param('orderId') orderId: string,
+  ) {
+    const tenantId = this.tenantCtx.getTenantId()!;
+    return { data: await this.batchDispatch.completeBatchOrder(batchId, orderId, tenantId) };
   }
 }
