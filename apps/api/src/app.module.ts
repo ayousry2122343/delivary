@@ -30,6 +30,7 @@ import { SearchModule } from './modules/search/search.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { AppThrottleModule } from './common/throttle/throttle.module';
     RedisModule,
     CommonModule,
     AppThrottleModule,
+    ScheduleModule.forRoot(),
     HealthModule,
     TenantsModule,
     AuthModule,
