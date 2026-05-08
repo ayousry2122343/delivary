@@ -7,7 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  IsUrl,
+
   Min,
   Max,
   ValidateNested,
