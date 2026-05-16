@@ -15,6 +15,7 @@
     "@delivary/shared-types": "workspace:*",
     "@primevue/themes": "^4.3.0",
     "axios": "^1.7.9",
+    "chart.js": "^4.5.1",
     "pinia": "^2.3.0",
     "primeicons": "^7.0.0",
     "primevue": "^4.3.0",
