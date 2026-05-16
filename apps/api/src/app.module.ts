@@ -36,6 +36,7 @@ import { BannersModule } from './modules/banners/banners.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { PharmacyModule } from './modules/pharmacy/pharmacy.module';
 import { QuickCommerceModule } from './modules/quick-commerce/quick-commerce.module';
+import { CorporateModule } from './modules/corporate/corporate.module';
 import { CommonModule } from './common/common.module';
 import { AppThrottleModule } from './common/throttle/throttle.module';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -79,6 +80,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     CampaignsModule,
     PharmacyModule,
     QuickCommerceModule,
+    CorporateModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -210,6 +210,7 @@ model User {
   campaignDeliveries    CampaignDelivery[]
   prescriptions         Prescription[]       @relation("CustomerPrescriptions")
   verifiedPrescriptions Prescription[]       @relation("PrescriptionVerifier")
+  corporateMemberships  CorporateMembership[]
 
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -458,7 +459,8 @@ model Vendor {
   promotions    Promotion[]
   reviews       Review[]
   tickets       SupportTicket[]
-  prescriptions Prescription[]
+  prescriptions         Prescription[]
+  corporateVendorRules  CorporateVendorRule[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -909,6 +911,7 @@ model Order {
   review        Review?
   tickets       SupportTicket[]
   prescriptions OrderPrescription[]
+  corporateTag  CorporateOrderTag?
 
   @@index([tenantId, userId])
   @@index([tenantId, vendorId])
@@ -1763,4 +1766,210 @@ model RiderBatch {
   @@index([tenantId, status])
   @@index([tenantId, zoneId, status])
   @@map("rider_batches")
+}
+
+// ───────────────────────────── Corporate ─────────────────────────────
+
+enum CorporateAccountStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum CorporateMemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum CorporateMemberStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum PaymentTerms {
+  NET_15
+  NET_30
+  NET_60
+}
+
+enum CorporateInvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  OVERDUE
+  VOIDED
+}
+
+enum VendorRuleType {
+  ALLOW
+  DENY
+}
+
+enum SpendingPeriod {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+model CorporateAccount {
+  id                 String                 @id @default(cuid())
+  tenantId           String
+  name               String
+  registrationNumber String?
+  billingEmail       String
+  billingPhone       String?
+  contactPerson      String
+  contactEmail       String
+  contactPhone       String?
+  paymentTerms       PaymentTerms           @default(NET_30)
+  status             CorporateAccountStatus @default(ACTIVE)
+  monthlyBudgetCap   Decimal?               @db.Decimal(12, 2)
+  perOrderMaxAmount  Decimal?               @db.Decimal(10, 2)
+  currency           String                 @default("EGP")
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  departments CorporateDepartment[]
+  members     CorporateMembership[]
+  orderTags   CorporateOrderTag[]
+  invoices    CorporateInvoice[]
+  vendorRules CorporateVendorRule[]
+
+  @@index([tenantId, status])
+  @@map("corporate_accounts")
+}
+
+model CorporateDepartment {
+  id                 String   @id @default(cuid())
+  corporateAccountId String
+  name               String
+  code               String
+  monthlyBudget      Decimal? @db.Decimal(12, 2)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  account   CorporateAccount      @relation(fields: [corporateAccountId], references: [id], onDelete: Cascade)
+  members   CorporateMembership[]
+  orderTags CorporateOrderTag[]
+
+  @@unique([corporateAccountId, code])
+  @@map("corporate_departments")
+}
+
+model CorporateMembership {
+  id                   String                @id @default(cuid())
+  corporateAccountId   String
+  departmentId         String?
+  userId               String?
+  role                 CorporateMemberRole   @default(MEMBER)
+  status               CorporateMemberStatus @default(INVITED)
+  inviteEmail          String?
+  invitePhone          String?
+  dailySpendingLimit   Decimal?              @db.Decimal(10, 2)
+  weeklySpendingLimit  Decimal?              @db.Decimal(10, 2)
+  monthlySpendingLimit Decimal?              @db.Decimal(10, 2)
+  invitedAt            DateTime              @default(now())
+  joinedAt             DateTime?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  account         CorporateAccount          @relation(fields: [corporateAccountId], references: [id], onDelete: Cascade)
+  department      CorporateDepartment?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  user            User?                     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  spendingRecords CorporateSpendingRecord[]
+  orderTags       CorporateOrderTag[]
+
+  @@index([corporateAccountId, status])
+  @@index([userId])
+  @@index([inviteEmail])
+  @@index([invitePhone])
+  @@map("corporate_memberships")
+}
+
+model CorporateOrderTag {
+  id                 String   @id @default(cuid())
+  orderId            String   @unique
+  corporateAccountId String
+  departmentId       String?
+  membershipId       String
+  costCenter         String?
+  createdAt          DateTime @default(now())
+
+  order      Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  account    CorporateAccount     @relation(fields: [corporateAccountId], references: [id], onDelete: Cascade)
+  department CorporateDepartment? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  membership CorporateMembership  @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@index([corporateAccountId, createdAt])
+  @@map("corporate_order_tags")
+}
+
+model CorporateSpendingRecord {
+  id           String         @id @default(cuid())
+  membershipId String
+  period       SpendingPeriod
+  periodKey    String
+  totalSpent   Decimal        @default(0) @db.Decimal(12, 2)
+  updatedAt    DateTime       @updatedAt
+
+  membership CorporateMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@unique([membershipId, period, periodKey])
+  @@map("corporate_spending_records")
+}
+
+model CorporateInvoice {
+  id                 String                 @id @default(cuid())
+  corporateAccountId String
+  invoiceNumber      String                 @unique
+  periodStart        DateTime
+  periodEnd          DateTime
+  status             CorporateInvoiceStatus @default(DRAFT)
+  subtotal           Decimal                @db.Decimal(12, 2)
+  tax                Decimal                @db.Decimal(12, 2)
+  total              Decimal                @db.Decimal(12, 2)
+  currency           String                 @default("EGP")
+  issuedAt           DateTime?
+  dueAt              DateTime?
+  paidAt             DateTime?
+  lineItemsJson      Json                   @default("[]")
+  createdAt          DateTime               @default(now())
+
+  account   CorporateAccount           @relation(fields: [corporateAccountId], references: [id], onDelete: Cascade)
+  lineItems CorporateInvoiceLineItem[]
+
+  @@index([corporateAccountId, status])
+  @@map("corporate_invoices")
+}
+
+model CorporateInvoiceLineItem {
+  id             String   @id @default(cuid())
+  invoiceId      String
+  orderId        String
+  departmentName String?
+  description    String
+  amount         Decimal  @db.Decimal(10, 2)
+  createdAt      DateTime @default(now())
+
+  invoice CorporateInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("corporate_invoice_line_items")
+}
+
+model CorporateVendorRule {
+  id                 String         @id @default(cuid())
+  corporateAccountId String
+  vendorId           String
+  ruleType           VendorRuleType
+  createdAt          DateTime       @default(now())
+
+  account CorporateAccount @relation(fields: [corporateAccountId], references: [id], onDelete: Cascade)
+  vendor  Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([corporateAccountId, vendorId])
+  @@map("corporate_vendor_rules")
 }
