@@ -34,6 +34,26 @@ const routes: RouteRecordRaw[] = [
         name: 'zones',
         component: () => import('@/views/geography/ZonesView.vue'),
       },
+      {
+        path: 'vendors',
+        name: 'vendors',
+        component: () => import('@/views/vendors/VendorsListView.vue'),
+      },
+      {
+        path: 'vendors/:id',
+        name: 'vendor-detail',
+        component: () => import('@/views/vendors/VendorDetailView.vue'),
+      },
+      {
+        path: 'orders',
+        name: 'orders',
+        component: () => import('@/views/orders/OrdersListView.vue'),
+      },
+      {
+        path: 'orders/:id',
+        name: 'order-detail',
+        component: () => import('@/views/orders/OrderDetailView.vue'),
+      },
     ],
   },
 ];
