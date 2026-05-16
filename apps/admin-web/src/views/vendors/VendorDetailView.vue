@@ -106,7 +106,7 @@ onMounted(async () => {
     </div>
 
     <TabView>
-      <TabPanel :header="t('vendors.details')">
+      <TabPanel value="0" :header="t('vendors.details')">
         <div v-if="!editing" class="detail-grid">
           <Card>
             <template #content>
@@ -192,7 +192,7 @@ onMounted(async () => {
         </div>
       </TabPanel>
 
-      <TabPanel :header="t('vendors.branches')">
+      <TabPanel value="1" :header="t('vendors.branches')">
         <div v-if="store.branches.length === 0" class="empty-state">{{ t('vendors.noBranches') }}</div>
         <div v-else class="branches-grid">
           <Card v-for="branch in store.branches" :key="branch.id" class="branch-card">
