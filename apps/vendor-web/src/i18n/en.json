@@ -1,0 +1,77 @@
+{
+  "common": {
+    "vendor": "Vendor",
+    "loading": "Loading...",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "noResults": "No results found",
+    "confirm": "Confirm"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "menu": "Menu",
+    "settings": "Settings"
+  },
+  "auth": {
+    "vendorPortal": "Vendor Portal",
+    "login": "Login",
+    "email": "Email",
+    "password": "Password",
+    "invalidCredentials": "Invalid email or password"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {{name}}",
+    "overview": "Here's your store overview for today",
+    "todayOrders": "Today's Orders",
+    "todayRevenue": "Today's Revenue",
+    "pendingOrders": "Pending Orders",
+    "avgRating": "Avg Rating",
+    "avgPrepTime": "Avg Prep Time",
+    "acceptanceRate": "Acceptance Rate"
+  },
+  "orders": {
+    "title": "Orders",
+    "active": "Active",
+    "all": "All Orders",
+    "noOrders": "No orders yet",
+    "items": "items",
+    "accept": "Accept",
+    "reject": "Reject",
+    "markReady": "Mark Ready",
+    "rejectReason": "Reason for rejection:",
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "preparing": "Preparing",
+    "ready": "Ready for Pickup"
+  },
+  "menu": {
+    "title": "Menu Management",
+    "addCategory": "Add Category",
+    "addProduct": "Add Product",
+    "categoryName": "Enter category name:",
+    "productName": "Product name",
+    "price": "Price",
+    "noProducts": "No products in this category",
+    "confirmDelete": "Are you sure you want to delete this item?",
+    "markAvailable": "Mark as available",
+    "markUnavailable": "Mark as unavailable"
+  },
+  "settings": {
+    "title": "Settings",
+    "storeStatus": "Store Status",
+    "currentlyOpen": "Your store is currently open and accepting orders",
+    "currentlyClosed": "Your store is currently closed",
+    "deliverySettings": "Delivery Settings",
+    "minOrder": "Min Order ($)",
+    "deliveryFee": "Delivery Fee ($)",
+    "avgDeliveryTime": "Avg Delivery (min)",
+    "language": "Language",
+    "logout": "Logout"
+  }
+}

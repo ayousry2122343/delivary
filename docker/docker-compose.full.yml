@@ -117,6 +117,14 @@ services:
     depends_on:
       - api
 
+  vendor-web:
+    build:
+      context: ..
+      dockerfile: apps/vendor-web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+
   # ───────────── Gateway ─────────────
 
   gateway:
@@ -130,6 +138,7 @@ services:
       - api
       - admin-web
       - customer-web
+      - vendor-web
 
 volumes:
   postgres_data:

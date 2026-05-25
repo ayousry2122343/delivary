@@ -1,0 +1,77 @@
+{
+  "common": {
+    "vendor": "بائع",
+    "loading": "جاري التحميل...",
+    "save": "حفظ",
+    "saving": "جاري الحفظ...",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "search": "بحث",
+    "noResults": "لا توجد نتائج",
+    "confirm": "تأكيد"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "orders": "الطلبات",
+    "menu": "القائمة",
+    "settings": "الإعدادات"
+  },
+  "auth": {
+    "vendorPortal": "بوابة البائع",
+    "login": "تسجيل الدخول",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "invalidCredentials": "بريد إلكتروني أو كلمة مرور غير صحيحة"
+  },
+  "dashboard": {
+    "welcome": "مرحباً، {{name}}",
+    "overview": "نظرة عامة على متجرك اليوم",
+    "todayOrders": "طلبات اليوم",
+    "todayRevenue": "إيرادات اليوم",
+    "pendingOrders": "طلبات معلقة",
+    "avgRating": "متوسط التقييم",
+    "avgPrepTime": "متوسط وقت التحضير",
+    "acceptanceRate": "معدل القبول"
+  },
+  "orders": {
+    "title": "الطلبات",
+    "active": "نشطة",
+    "all": "جميع الطلبات",
+    "noOrders": "لا توجد طلبات بعد",
+    "items": "عناصر",
+    "accept": "قبول",
+    "reject": "رفض",
+    "markReady": "جاهز للاستلام",
+    "rejectReason": "سبب الرفض:",
+    "pending": "قيد الانتظار",
+    "accepted": "مقبول",
+    "preparing": "قيد التحضير",
+    "ready": "جاهز للاستلام"
+  },
+  "menu": {
+    "title": "إدارة القائمة",
+    "addCategory": "إضافة تصنيف",
+    "addProduct": "إضافة منتج",
+    "categoryName": "أدخل اسم التصنيف:",
+    "productName": "اسم المنتج",
+    "price": "السعر",
+    "noProducts": "لا توجد منتجات في هذا التصنيف",
+    "confirmDelete": "هل أنت متأكد من حذف هذا العنصر؟",
+    "markAvailable": "تعيين كمتاح",
+    "markUnavailable": "تعيين كغير متاح"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "storeStatus": "حالة المتجر",
+    "currentlyOpen": "متجرك مفتوح حالياً ويستقبل الطلبات",
+    "currentlyClosed": "متجرك مغلق حالياً",
+    "deliverySettings": "إعدادات التوصيل",
+    "minOrder": "الحد الأدنى للطلب",
+    "deliveryFee": "رسوم التوصيل",
+    "avgDeliveryTime": "متوسط وقت التوصيل (دقيقة)",
+    "language": "اللغة",
+    "logout": "تسجيل الخروج"
+  }
+}
