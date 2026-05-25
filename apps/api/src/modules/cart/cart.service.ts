@@ -59,7 +59,11 @@ export class CartService {
     if (dto.modifiers && dto.modifiers.length > 0) {
       const modifierIds = dto.modifiers.map((m) => m.modifierId);
       const modifiers = await this.prisma.modifier.findMany({
-        where: { id: { in: modifierIds }, isAvailable: true },
+        where: {
+          id: { in: modifierIds },
+          isAvailable: true,
+          group: { product: { vendorId: dto.vendorId, tenantId } },
+        },
       });
 
       if (modifiers.length !== modifierIds.length) {

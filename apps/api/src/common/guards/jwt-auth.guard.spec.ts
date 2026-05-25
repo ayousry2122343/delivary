@@ -30,35 +30,33 @@ describe('JwtAuthGuard', () => {
     guard = new JwtAuthGuard(reflector);
   });
 
-  it('returns true when handler has @Public metadata', () => {
+  it('returns true when handler has @Public metadata', async () => {
     const ctx = makeContext();
     vi.spyOn(reflector, 'getAllAndOverride').mockImplementation((key) => {
       if (key === IS_PUBLIC_KEY) return true;
       return undefined;
     });
 
-    const result = guard.canActivate(ctx);
+    const result = await guard.canActivate(ctx);
     expect(result).toBe(true);
   });
 
-  it('returns true when class has @Public metadata', () => {
+  it('returns true when class has @Public metadata', async () => {
     const ctx = makeContext();
-    // getAllAndOverride returns true regardless (simulating class-level)
     vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
-    const result = guard.canActivate(ctx);
+    const result = await guard.canActivate(ctx);
     expect(result).toBe(true);
   });
 
-  it('delegates to super.canActivate when @Public is not set', () => {
+  it('delegates to super.canActivate when @Public is not set', async () => {
     const ctx = makeContext();
     vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
 
-    // Spy on the prototype's super (AuthGuard) canActivate
     const proto = Object.getPrototypeOf(Object.getPrototypeOf(guard));
-    const superSpy = vi.spyOn(proto, 'canActivate').mockReturnValue(true);
+    const superSpy = vi.spyOn(proto, 'canActivate').mockResolvedValue(true);
 
-    const result = guard.canActivate(ctx);
+    const result = await guard.canActivate(ctx);
     expect(superSpy).toHaveBeenCalledWith(ctx);
     expect(result).toBe(true);
   });

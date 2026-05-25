@@ -40,19 +40,12 @@ export class DispatchService {
     excludeIds: string[],
     limit: number = 5,
   ): Promise<NearestDriver[]> {
-    const excludePlaceholders =
+    const excludeClause =
       excludeIds.length > 0
-        ? excludeIds.map((_, i) => `$${i + 4}`).join(', ')
-        : `''`;
+        ? Prisma.sql`AND dp.id NOT IN (${Prisma.join(excludeIds)})`
+        : Prisma.empty;
 
-    const params: (string | number)[] = [tenantId, branchLng, branchLat];
-    if (excludeIds.length > 0) {
-      params.push(...excludeIds);
-    }
-    const limitParamIdx = params.length + 1;
-    params.push(limit);
-
-    const query = `
+    const rows = await this.prisma.$queryRaw<NearestDriver[]>`
       SELECT
         dp.id,
         dp."userId",
@@ -60,20 +53,18 @@ export class DispatchService {
         dp."currentLng"::float8 AS "currentLng",
         ST_Distance(
           ST_SetSRID(ST_MakePoint(dp."currentLng"::float8, dp."currentLat"::float8), 4326)::geography,
-          ST_SetSRID(ST_MakePoint($2::float8, $3::float8), 4326)::geography
+          ST_SetSRID(ST_MakePoint(${branchLng}::float8, ${branchLat}::float8), 4326)::geography
         ) / 1000.0 AS "distanceKm"
       FROM driver_profiles dp
-      WHERE dp."tenantId" = $1
+      WHERE dp."tenantId" = ${tenantId}
         AND dp.availability = 'ONLINE'
         AND dp.status = 'APPROVED'
-        AND dp.id NOT IN (${excludePlaceholders})
+        ${excludeClause}
         AND dp."currentLat" IS NOT NULL
         AND dp."currentLng" IS NOT NULL
       ORDER BY "distanceKm" ASC
-      LIMIT $${limitParamIdx}
+      LIMIT ${limit}
     `;
-
-    const rows = await this.prisma.$queryRawUnsafe<NearestDriver[]>(query, ...params);
     return rows;
   }
 

@@ -64,6 +64,10 @@ export class PharmacyOrdersService {
     });
     if (!order) throw new NotFoundException(`Order ${orderId} not found or not pending Rx verification`);
 
+    const hasControlled = order.items.some(
+      (item) => item.product.controlledSubstanceSchedule !== 'NONE',
+    );
+
     const updated = await this.prisma.$transaction(async (tx) => {
       await tx.order.update({
         where: { id: orderId },
@@ -80,18 +84,25 @@ export class PharmacyOrdersService {
         },
       });
 
+      if (hasControlled) {
+        const tenantId = this.tenantCtx.getTenantId();
+        const performedBy = this.tenantCtx.getUserId();
+        await tx.auditLog.create({
+          data: {
+            tenantId,
+            entityType: 'Order',
+            entityId: orderId,
+            action: 'UPDATE',
+            performedBy,
+          },
+        });
+      }
+
       return tx.order.findUniqueOrThrow({
         where: { id: orderId },
         include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
       });
     });
-
-    const hasControlled = order.items.some(
-      (item) => item.product.controlledSubstanceSchedule !== 'NONE',
-    );
-    if (hasControlled) {
-      this.prisma.logAudit('Order', 'UPDATE', orderId);
-    }
 
     return updated;
   }

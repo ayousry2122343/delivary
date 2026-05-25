@@ -254,9 +254,28 @@ export class CampaignsService {
 
     if (users.length === 0) return 0;
 
+    const { count: newDeliveries } = await this.prisma.campaignDelivery.createMany({
+      data: users.map((u) => ({
+        campaignId: campaign.id,
+        userId: u.id,
+        channel: campaign.channel,
+      })),
+      skipDuplicates: true,
+    });
+
+    if (newDeliveries === 0) return 0;
+
+    const deliveredUserIds = new Set(
+      (await this.prisma.campaignDelivery.findMany({
+        where: { campaignId: campaign.id },
+        select: { userId: true },
+      })).map((d) => d.userId),
+    );
+    const targetUsers = users.filter((u) => deliveredUserIds.has(u.id));
+
     if (campaign.channel === CampaignChannel.PUSH) {
       await this.notifications.createBulk({
-        userIds: users.map((u) => u.id),
+        userIds: targetUsers.map((u) => u.id),
         type: NotificationType.PROMOTION,
         titleEn: campaign.titleEn,
         titleAr: campaign.titleAr,
@@ -264,7 +283,7 @@ export class CampaignsService {
         bodyAr: campaign.bodyAr,
       });
     } else if (campaign.channel === CampaignChannel.EMAIL && campaign.emailTemplateId) {
-      const recipients = users
+      const recipients = targetUsers
         .filter((u) => u.email)
         .map((u) => ({
           email: u.email!,
@@ -276,7 +295,7 @@ export class CampaignsService {
       }
     }
 
-    return users.length;
+    return targetUsers.length;
   }
 
   private requireTenant(): string {
