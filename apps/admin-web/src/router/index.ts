@@ -104,6 +104,21 @@ const routes: RouteRecordRaw[] = [
         name: 'banners',
         component: () => import('@/views/banners/BannersListView.vue'),
       },
+      {
+        path: 'tickets',
+        name: 'tickets',
+        component: () => import('@/views/tickets/TicketsListView.vue'),
+      },
+      {
+        path: 'tickets/:id',
+        name: 'ticket-detail',
+        component: () => import('@/views/tickets/TicketDetailView.vue'),
+      },
+      {
+        path: 'pharmacy',
+        name: 'pharmacy',
+        component: () => import('@/views/pharmacy/PharmacyPrescriptionsView.vue'),
+      },
     ],
   },
 ];

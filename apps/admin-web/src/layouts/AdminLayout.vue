@@ -43,6 +43,11 @@ const navGroups = computed(() => {
     { label: t('nav.banners'), icon: 'pi pi-image', to: '/banners', exact: false },
   ];
 
+  const support = [
+    { label: t('nav.tickets'), icon: 'pi pi-comments', to: '/tickets', exact: false },
+    { label: t('nav.pharmacy'), icon: 'pi pi-heart', to: '/pharmacy', exact: false },
+  ];
+
   const management = [
     { label: t('nav.tenantConfig'), icon: 'pi pi-sliders-h', to: '/tenant-config', exact: false },
     { label: t('nav.zones'), icon: 'pi pi-map', to: '/zones', exact: false },
@@ -52,6 +57,7 @@ const navGroups = computed(() => {
     { title: '', items: main },
     { title: locale.value === 'ar' ? 'العمليات' : 'Operations', items: operations },
     { title: locale.value === 'ar' ? 'الأعمال' : 'Business', items: business },
+    { title: locale.value === 'ar' ? 'الدعم' : 'Support', items: support },
     { title: locale.value === 'ar' ? 'الإدارة' : 'Management', items: management },
   ];
 });
