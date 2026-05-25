@@ -34,8 +34,11 @@ COPY --from=builder /app/apps/api/node_modules/.prisma/ apps/api/node_modules/.p
 
 RUN pnpm install --frozen-lockfile --prod
 
+COPY docker/scripts/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
 EXPOSE 3000
 
 WORKDIR /app/apps/api
 
-CMD ["node", "dist/main"]
+CMD ["/entrypoint.sh"]
