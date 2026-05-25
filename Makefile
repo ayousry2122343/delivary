@@ -1,4 +1,4 @@
-.PHONY: help install infra-up infra-down infra-reset api-dev api-test seed admin-web customer-web format lint test type-check build clean
+.PHONY: help install infra-up infra-down infra-reset api-dev api-test seed admin-web customer-web format lint test type-check build clean up down logs
 
 help:
 	@echo "Delivary — Available targets:"
@@ -10,6 +10,11 @@ help:
 	@echo "    infra-up        Start postgres, redis, meilisearch, minio"
 	@echo "    infra-down      Stop infrastructure"
 	@echo "    infra-reset     Stop and DELETE all volumes (destructive)"
+	@echo ""
+	@echo "  Full Stack (Docker, production-like):"
+	@echo "    up              Build and start all services (gateway on :80)"
+	@echo "    down            Stop all services"
+	@echo "    logs            Tail logs from all services"
 	@echo ""
 	@echo "  Backend:"
 	@echo "    api-dev         Run backend in watch mode (port 3000)"
@@ -34,17 +39,16 @@ install:
 	pnpm install
 
 infra-up:
-	@if [ ! -f docker/.env ]; then cp docker/.env.example docker/.env; fi
-	docker compose -f docker/docker-compose.yml --env-file docker/.env up -d
+	docker compose -f docker/docker-compose.dev.yml up -d
 	@echo "Waiting for services to be healthy..."
-	@sleep 10
-	@docker compose -f docker/docker-compose.yml ps
+	@sleep 5
+	@docker compose -f docker/docker-compose.dev.yml ps
 
 infra-down:
-	docker compose -f docker/docker-compose.yml down
+	docker compose -f docker/docker-compose.dev.yml down
 
 infra-reset:
-	docker compose -f docker/docker-compose.yml down -v
+	docker compose -f docker/docker-compose.dev.yml down -v
 	rm -rf docker/volumes/*
 	@echo "All volumes deleted. Run 'make infra-up' to restart."
 
@@ -75,9 +79,9 @@ test:
 	pnpm test
 
 type-check:
-	pnpm --filter @delivary/api exec tsc --noEmit
-	cd apps/admin-web && npx vue-tsc --noEmit
-	cd apps/customer-web && npx vue-tsc --noEmit
+	pnpm --filter @delivary/api run type-check
+	pnpm --filter @delivary/admin-web run build
+	pnpm --filter @delivary/customer-web run build
 
 build:
 	pnpm -r --filter "./packages/*" build
@@ -89,3 +93,20 @@ clean:
 	find . -name "dist" -type d -prune -exec rm -rf {} +
 	find . -name ".dart_tool" -type d -prune -exec rm -rf {} +
 	find . -name "build" -type d -prune -exec rm -rf {} +
+
+# ── Full Stack Docker (production-like) ──
+
+up:
+	docker compose -f docker/docker-compose.full.yml up -d --build
+	@echo ""
+	@echo "Full stack running:"
+	@echo "  Customer App: http://localhost"
+	@echo "  Admin Panel:  http://localhost/admin/"
+	@echo "  API:          http://localhost/api/"
+	@echo "  MinIO Console: http://localhost:9001"
+
+down:
+	docker compose -f docker/docker-compose.full.yml down
+
+logs:
+	docker compose -f docker/docker-compose.full.yml logs -f

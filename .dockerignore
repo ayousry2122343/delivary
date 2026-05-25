@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.github
+.claude
+docs
+*.md
+docker/volumes
+.env
+.env.*
+!.env.example
