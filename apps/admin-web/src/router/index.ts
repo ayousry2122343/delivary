@@ -54,6 +54,26 @@ const routes: RouteRecordRaw[] = [
         name: 'order-detail',
         component: () => import('@/views/orders/OrderDetailView.vue'),
       },
+      {
+        path: 'drivers',
+        name: 'drivers',
+        component: () => import('@/views/drivers/DriversListView.vue'),
+      },
+      {
+        path: 'drivers/:id',
+        name: 'driver-detail',
+        component: () => import('@/views/drivers/DriverDetailView.vue'),
+      },
+      {
+        path: 'customers',
+        name: 'customers',
+        component: () => import('@/views/customers/CustomersListView.vue'),
+      },
+      {
+        path: 'customers/:id',
+        name: 'customer-detail',
+        component: () => import('@/views/customers/CustomerDetailView.vue'),
+      },
     ],
   },
 ];

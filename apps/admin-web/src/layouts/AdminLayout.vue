@@ -32,6 +32,8 @@ const navGroups = computed(() => {
   const operations = [
     { label: t('nav.orders'), icon: 'pi pi-shopping-cart', to: '/orders', exact: false },
     { label: t('nav.vendors'), icon: 'pi pi-shop', to: '/vendors', exact: false },
+    { label: t('nav.drivers'), icon: 'pi pi-car', to: '/drivers', exact: false },
+    { label: t('nav.customers'), icon: 'pi pi-users', to: '/customers', exact: false },
   ];
 
   const management = [
