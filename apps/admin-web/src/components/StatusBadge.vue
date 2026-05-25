@@ -25,6 +25,20 @@ const defaultMap: Record<string, { label: string; severity: string }> = {
   ACCEPTED: { label: 'Accepted', severity: 'success' },
   REFUNDED: { label: 'Refunded', severity: 'warn' },
   PENDING_RX_VERIFICATION: { label: 'Rx Pending', severity: 'warn' },
+  DRAFT: { label: 'Draft', severity: 'secondary' },
+  DISABLED: { label: 'Disabled', severity: 'secondary' },
+  EXPIRED: { label: 'Expired', severity: 'warn' },
+  SCHEDULED: { label: 'Scheduled', severity: 'info' },
+  SENDING: { label: 'Sending', severity: 'info' },
+  SENT: { label: 'Sent', severity: 'success' },
+  INACTIVE: { label: 'Inactive', severity: 'secondary' },
+  INVITED: { label: 'Invited', severity: 'info' },
+  REMOVED: { label: 'Removed', severity: 'secondary' },
+  PENDING_VERIFICATION: { label: 'Pending', severity: 'warn' },
+  ISSUED: { label: 'Issued', severity: 'info' },
+  PAID: { label: 'Paid', severity: 'success' },
+  OVERDUE: { label: 'Overdue', severity: 'danger' },
+  VOIDED: { label: 'Voided', severity: 'secondary' },
 };
 
 const resolved = props.map?.[props.status] || defaultMap[props.status] || {

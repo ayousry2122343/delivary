@@ -36,6 +36,13 @@ const navGroups = computed(() => {
     { label: t('nav.customers'), icon: 'pi pi-users', to: '/customers', exact: false },
   ];
 
+  const business = [
+    { label: t('nav.corporate'), icon: 'pi pi-briefcase', to: '/corporate', exact: false },
+    { label: t('nav.promotions'), icon: 'pi pi-tag', to: '/promotions', exact: false },
+    { label: t('nav.campaigns'), icon: 'pi pi-megaphone', to: '/campaigns', exact: false },
+    { label: t('nav.banners'), icon: 'pi pi-image', to: '/banners', exact: false },
+  ];
+
   const management = [
     { label: t('nav.tenantConfig'), icon: 'pi pi-sliders-h', to: '/tenant-config', exact: false },
     { label: t('nav.zones'), icon: 'pi pi-map', to: '/zones', exact: false },
@@ -44,6 +51,7 @@ const navGroups = computed(() => {
   return [
     { title: '', items: main },
     { title: locale.value === 'ar' ? 'العمليات' : 'Operations', items: operations },
+    { title: locale.value === 'ar' ? 'الأعمال' : 'Business', items: business },
     { title: locale.value === 'ar' ? 'الإدارة' : 'Management', items: management },
   ];
 });

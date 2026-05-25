@@ -74,6 +74,36 @@ const routes: RouteRecordRaw[] = [
         name: 'customer-detail',
         component: () => import('@/views/customers/CustomerDetailView.vue'),
       },
+      {
+        path: 'corporate',
+        name: 'corporate',
+        component: () => import('@/views/corporate/CorporateListView.vue'),
+      },
+      {
+        path: 'corporate/:id',
+        name: 'corporate-detail',
+        component: () => import('@/views/corporate/CorporateDetailView.vue'),
+      },
+      {
+        path: 'promotions',
+        name: 'promotions',
+        component: () => import('@/views/promotions/PromotionsListView.vue'),
+      },
+      {
+        path: 'campaigns',
+        name: 'campaigns',
+        component: () => import('@/views/campaigns/CampaignsListView.vue'),
+      },
+      {
+        path: 'campaigns/:id',
+        name: 'campaign-detail',
+        component: () => import('@/views/campaigns/CampaignDetailView.vue'),
+      },
+      {
+        path: 'banners',
+        name: 'banners',
+        component: () => import('@/views/banners/BannersListView.vue'),
+      },
     ],
   },
 ];
