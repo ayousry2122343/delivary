@@ -1,0 +1,10 @@
+<!-- Add these entries to ios/Runner/Info.plist inside the <dict> tag -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>We need your location to deliver to you</string>
+<key>NSLocationAlwaysUsageDescription</key>
+<string>We need your location for delivery tracking</string>
+<key>UIBackgroundModes</key>
+<array>
+    <string>fetch</string>
+    <string>remote-notification</string>
+</array>

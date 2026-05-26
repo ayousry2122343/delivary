@@ -1,25 +1,21 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'providers/core_providers.dart';
 import 'shell/main_shell.dart';
-import 'features/tracking/pages/tracking_page.dart';
+import 'features/auth/pages/login_page.dart';
+import 'features/home/pages/home_page.dart';
+import 'features/search/pages/search_page.dart';
+import 'features/vendors/pages/vendors_page.dart';
+import 'features/vendors/pages/vendor_detail_page.dart';
+import 'features/cart/pages/cart_page.dart';
+import 'features/checkout/pages/checkout_page.dart';
 import 'features/orders/pages/orders_page.dart';
 import 'features/orders/pages/order_detail_page.dart';
+import 'features/tracking/pages/tracking_page.dart';
 import 'features/profile/pages/profile_page.dart';
 import 'features/profile/pages/addresses_page.dart';
 import 'features/profile/pages/favorites_page.dart';
-
-// Placeholder pages — will be replaced by real feature pages
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage(this.title);
-  final String title;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: Center(child: Text(title)),
-  );
-}
+import 'features/notifications/pages/notifications_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -36,25 +32,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/login', builder: (_, __) => const _PlaceholderPage('Login')),
+      GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
       ShellRoute(
         builder: (_, __, child) => MainShell(child: child),
         routes: [
-          GoRoute(path: '/home', builder: (_, __) => const _PlaceholderPage('Home')),
+          GoRoute(path: '/home', builder: (_, __) => const HomePage()),
           GoRoute(path: '/orders', builder: (_, __) => const OrdersPage()),
-          GoRoute(path: '/search', builder: (_, __) => const _PlaceholderPage('Search')),
+          GoRoute(path: '/search', builder: (_, __) => const SearchPage()),
           GoRoute(path: '/profile', builder: (_, __) => const ProfilePage()),
         ],
       ),
-      GoRoute(path: '/vendors', builder: (_, __) => const _PlaceholderPage('Vendors')),
-      GoRoute(path: '/vendors/:slug', builder: (_, state) => _PlaceholderPage('Vendor ${state.pathParameters["slug"]}')),
-      GoRoute(path: '/cart', builder: (_, __) => const _PlaceholderPage('Cart')),
-      GoRoute(path: '/checkout', builder: (_, __) => const _PlaceholderPage('Checkout')),
+      GoRoute(path: '/vendors', builder: (_, __) => const VendorsPage()),
+      GoRoute(path: '/vendors/:slug', builder: (_, state) => VendorDetailPage(slug: state.pathParameters['slug']!)),
+      GoRoute(path: '/cart', builder: (_, __) => const CartPage()),
+      GoRoute(path: '/checkout', builder: (_, __) => const CheckoutPage()),
       GoRoute(path: '/orders/:id', builder: (_, state) => OrderDetailPage(orderId: state.pathParameters['id']!)),
       GoRoute(path: '/orders/:id/tracking', builder: (_, state) => TrackingPage.fromRouteState(state)),
       GoRoute(path: '/profile/addresses', builder: (_, __) => const AddressesPage()),
       GoRoute(path: '/profile/favorites', builder: (_, __) => const FavoritesPage()),
-      GoRoute(path: '/notifications', builder: (_, __) => const _PlaceholderPage('Notifications')),
+      GoRoute(path: '/notifications', builder: (_, __) => const NotificationsPage()),
     ],
   );
 });

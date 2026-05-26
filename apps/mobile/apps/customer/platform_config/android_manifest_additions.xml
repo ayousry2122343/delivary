@@ -1,0 +1,10 @@
+<!-- Add these permissions to android/app/src/main/AndroidManifest.xml -->
+<!-- Inside <manifest> tag: -->
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
+<!-- Inside <application> tag: -->
+<meta-data
+    android:name="com.google.android.geo.API_KEY"
+    android:value="${GOOGLE_MAPS_API_KEY}"/>
