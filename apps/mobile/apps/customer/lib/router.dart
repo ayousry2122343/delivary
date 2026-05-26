@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'providers/core_providers.dart';
 import 'shell/main_shell.dart';
+import 'features/tracking/pages/tracking_page.dart';
 
 // Placeholder pages — will be replaced by real feature pages
 class _PlaceholderPage extends StatelessWidget {
@@ -45,7 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/cart', builder: (_, __) => const _PlaceholderPage('Cart')),
       GoRoute(path: '/checkout', builder: (_, __) => const _PlaceholderPage('Checkout')),
       GoRoute(path: '/orders/:id', builder: (_, state) => _PlaceholderPage('Order ${state.pathParameters["id"]}')),
-      GoRoute(path: '/orders/:id/tracking', builder: (_, state) => _PlaceholderPage('Tracking ${state.pathParameters["id"]}')),
+      GoRoute(path: '/orders/:id/tracking', builder: (_, state) => TrackingPage.fromRouteState(state)),
       GoRoute(path: '/profile/addresses', builder: (_, __) => const _PlaceholderPage('Addresses')),
       GoRoute(path: '/profile/favorites', builder: (_, __) => const _PlaceholderPage('Favorites')),
       GoRoute(path: '/notifications', builder: (_, __) => const _PlaceholderPage('Notifications')),
