@@ -1,0 +1,27 @@
+# Flutter
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.pub-cache/
+**/.pub/
+
+# Generated
+**/*.g.dart
+**/*.freezed.dart
+**/*.gen.dart
+**/l10n/*.dart
+!**/l10n/l10n.yaml
+
+# IDE
+**/.idea/
+**/*.iml
+**/.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Melos
+.melos/
