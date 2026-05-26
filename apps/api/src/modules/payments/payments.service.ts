@@ -25,8 +25,9 @@ import {
 
 const METHOD_TO_GATEWAY: Record<string, PaymentGateway> = {
   [PaymentMethod.COD]: PaymentGateway.COD,
-  [PaymentMethod.CARD]: PaymentGateway.MOCK,
-  [PaymentMethod.WALLET]: PaymentGateway.WALLET,
+  [PaymentMethod.CARD]: PaymentGateway.PAYMOB,
+  [PaymentMethod.WALLET]: PaymentGateway.PAYMOB,
+  [PaymentMethod.ONLINE]: PaymentGateway.PAYMOB,
 };
 
 @Injectable()
