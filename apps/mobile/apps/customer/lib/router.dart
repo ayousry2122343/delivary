@@ -6,6 +6,9 @@ import 'shell/main_shell.dart';
 import 'features/tracking/pages/tracking_page.dart';
 import 'features/orders/pages/orders_page.dart';
 import 'features/orders/pages/order_detail_page.dart';
+import 'features/profile/pages/profile_page.dart';
+import 'features/profile/pages/addresses_page.dart';
+import 'features/profile/pages/favorites_page.dart';
 
 // Placeholder pages — will be replaced by real feature pages
 class _PlaceholderPage extends StatelessWidget {
@@ -40,7 +43,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/home', builder: (_, __) => const _PlaceholderPage('Home')),
           GoRoute(path: '/orders', builder: (_, __) => const OrdersPage()),
           GoRoute(path: '/search', builder: (_, __) => const _PlaceholderPage('Search')),
-          GoRoute(path: '/profile', builder: (_, __) => const _PlaceholderPage('Profile')),
+          GoRoute(path: '/profile', builder: (_, __) => const ProfilePage()),
         ],
       ),
       GoRoute(path: '/vendors', builder: (_, __) => const _PlaceholderPage('Vendors')),
@@ -49,8 +52,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/checkout', builder: (_, __) => const _PlaceholderPage('Checkout')),
       GoRoute(path: '/orders/:id', builder: (_, state) => OrderDetailPage(orderId: state.pathParameters['id']!)),
       GoRoute(path: '/orders/:id/tracking', builder: (_, state) => TrackingPage.fromRouteState(state)),
-      GoRoute(path: '/profile/addresses', builder: (_, __) => const _PlaceholderPage('Addresses')),
-      GoRoute(path: '/profile/favorites', builder: (_, __) => const _PlaceholderPage('Favorites')),
+      GoRoute(path: '/profile/addresses', builder: (_, __) => const AddressesPage()),
+      GoRoute(path: '/profile/favorites', builder: (_, __) => const FavoritesPage()),
       GoRoute(path: '/notifications', builder: (_, __) => const _PlaceholderPage('Notifications')),
     ],
   );
