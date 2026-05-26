@@ -22,3 +22,7 @@ export 'src/api/endpoints/notifications_api.dart';
 
 // Models
 export 'src/models/models.dart';
+
+// Realtime
+export 'src/realtime/realtime_manager.dart';
+export 'src/realtime/events.dart';
