@@ -1,16 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ComponentType, type SVGProps } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import {
+  MagnifyingGlassIcon,
+  FireIcon,
+  ShoppingBagIcon,
+  BeakerIcon,
+  CubeIcon,
+  ClockIcon,
+  BuildingStorefrontIcon,
+  FaceFrownIcon,
+} from '@heroicons/react/24/outline';
 import { StarIcon } from '@heroicons/react/24/solid';
 import { useAuth } from '@/contexts/auth-context';
 import { vendorsApi, type Vendor } from '@/api/vendors.api';
 
-const CATEGORIES = [
-  { key: 'food', type: 'restaurant', icon: '🍕', color: 'bg-orange-50 text-orange-600' },
-  { key: 'grocery', type: 'grocery', icon: '🛒', color: 'bg-green-50 text-green-600' },
-  { key: 'pharmacy', type: 'pharmacy', icon: '💊', color: 'bg-blue-50 text-blue-600' },
-  { key: 'parcels', type: 'parcel', icon: '📦', color: 'bg-purple-50 text-purple-600' },
+type IconType = ComponentType<SVGProps<SVGSVGElement>>;
+
+const CATEGORIES: {
+  key: string;
+  type: string;
+  Icon: IconType;
+  tint: string;
+}[] = [
+  { key: 'food', type: 'restaurant', Icon: FireIcon, tint: 'bg-brand-500/10 text-brand-500' },
+  { key: 'grocery', type: 'grocery', Icon: ShoppingBagIcon, tint: 'bg-success/10 text-success' },
+  { key: 'pharmacy', type: 'pharmacy', Icon: BeakerIcon, tint: 'bg-teal/10 text-teal' },
+  { key: 'parcels', type: 'parcel', Icon: CubeIcon, tint: 'bg-accent/10 text-accent' },
 ];
 
 function VendorCard({ vendor }: { vendor: Vendor }) {
@@ -24,49 +40,50 @@ function VendorCard({ vendor }: { vendor: Vendor }) {
   return (
     <Link
       to={`/vendors/${vendor.slug}`}
-      className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition-shadow"
+      className="group block rounded-2xl border border-line overflow-hidden bg-surface transition-all hover:shadow-xl hover:shadow-black/10 hover:-translate-y-0.5"
     >
-      <div className="h-36 bg-gray-100 relative">
+      <div className="h-44 relative">
         {vendor.coverUrl ? (
           <img src={vendor.coverUrl} alt={name} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-4xl text-gray-300">
-            {CATEGORIES.find((c) => c.type === vendor.type)?.icon ?? '🍽️'}
+          <div className="w-full h-full bg-gradient-to-br from-brand-400 to-brand-700 grid place-items-center">
+            <BuildingStorefrontIcon className="w-12 h-12 text-white/40" />
           </div>
         )}
+        {/* bottom scrim for legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+
+        {/* rating badge */}
+        {vendor.rating != null && (
+          <span className="absolute top-3 start-3 flex items-center gap-1 bg-black/55 backdrop-blur-sm text-saffron text-xs font-bold px-2.5 py-1 rounded-full">
+            <StarIcon className="w-3.5 h-3.5" />
+            <span className="font-num tabular-nums">{vendor.rating.toFixed(1)}</span>
+          </span>
+        )}
+
         {!vendor.isOpen && (
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/55 grid place-items-center">
             <span className="text-white font-semibold text-sm bg-black/60 px-3 py-1 rounded-full">
               {t('vendor.closed')}
             </span>
           </div>
         )}
-        {vendor.logoUrl && (
-          <img
-            src={vendor.logoUrl}
-            alt=""
-            className="absolute bottom-2 start-3 w-12 h-12 rounded-xl border-2 border-white shadow bg-white object-cover"
-          />
-        )}
-      </div>
-      <div className="p-3">
-        <h3 className="font-semibold text-gray-900 truncate">{name}</h3>
-        <div className="flex items-center gap-2 mt-1 text-sm text-gray-500">
-          {vendor.rating != null && (
-            <span className="flex items-center gap-0.5">
-              <StarIcon className="w-4 h-4 text-yellow-400" />
-              {vendor.rating.toFixed(1)}
-            </span>
-          )}
-          <span>{deliveryText}</span>
-          {vendor.estimatedDeliveryMin != null && vendor.estimatedDeliveryMax != null && (
-            <span>
-              {t('vendor.estimatedTime', {
-                min: vendor.estimatedDeliveryMin,
-                max: vendor.estimatedDeliveryMax,
-              })}
-            </span>
-          )}
+
+        {/* overlaid title + meta */}
+        <div className="absolute bottom-0 inset-x-0 p-4">
+          <h3 className="font-display font-extrabold text-lg text-white truncate">{name}</h3>
+          <div className="flex items-center gap-3 mt-1 text-[13px] text-white/85">
+            {vendor.estimatedDeliveryMin != null && vendor.estimatedDeliveryMax != null && (
+              <span className="flex items-center gap-1">
+                <ClockIcon className="w-3.5 h-3.5" />
+                <span className="font-num tabular-nums">
+                  {vendor.estimatedDeliveryMin}–{vendor.estimatedDeliveryMax}
+                </span>{' '}
+                {t('vendor.min', { defaultValue: 'min' })}
+              </span>
+            )}
+            <span>{deliveryText}</span>
+          </div>
         </div>
       </div>
     </Link>
@@ -94,41 +111,35 @@ export default function HomePage() {
     <div className="max-w-5xl mx-auto px-4 py-6">
       {/* Greeting */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">
-          {isAuthenticated
-            ? t('home.greeting', { name: displayName })
-            : t('home.greetingGuest')}
+        <h1 className="text-2xl font-extrabold font-display text-ink">
+          {isAuthenticated ? t('home.greeting', { name: displayName }) : t('home.greetingGuest')}
         </h1>
-        <p className="text-gray-500 mt-0.5">{t('app.tagline')}</p>
+        <p className="text-ink-soft mt-0.5">{t('app.tagline')}</p>
       </div>
 
       {/* Search */}
       <button
         onClick={() => navigate('/search')}
-        className="w-full flex items-center gap-3 ps-4 pe-4 py-3.5 bg-white border border-gray-200 rounded-2xl text-base text-gray-400 shadow-sm mb-8 text-start hover:border-gray-300 transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-3.5 bg-surface border border-line rounded-2xl text-base text-ink-soft shadow-sm shadow-black/5 mb-8 text-start hover:border-brand-300 transition-colors"
       >
-        <MagnifyingGlassIcon className="w-5 h-5 shrink-0" />
+        <MagnifyingGlassIcon className="w-5 h-5 shrink-0 text-brand-500" />
         <span>{t('nav.search')}</span>
       </button>
 
       {/* Categories */}
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('home.categories')}</h2>
+        <h2 className="text-lg font-bold font-display text-ink mb-4">{t('home.categories')}</h2>
         <div className="grid grid-cols-4 gap-3">
-          {CATEGORIES.map((cat) => (
+          {CATEGORIES.map(({ key, type, Icon, tint }) => (
             <Link
-              key={cat.key}
-              to={`/vendors?type=${cat.type}`}
-              className="flex flex-col items-center gap-2 p-4 rounded-2xl border border-gray-100 bg-white hover:shadow-md transition-shadow"
+              key={key}
+              to={`/vendors?type=${type}`}
+              className="flex flex-col items-center gap-2 p-4 rounded-2xl border border-line bg-surface hover:shadow-md hover:shadow-black/5 hover:-translate-y-0.5 transition-all"
             >
-              <div
-                className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl ${cat.color}`}
-              >
-                {cat.icon}
+              <div className={`w-14 h-14 rounded-2xl grid place-items-center ${tint}`}>
+                <Icon className="w-7 h-7" />
               </div>
-              <span className="text-xs font-medium text-gray-700">
-                {t(`home.${cat.key}`)}
-              </span>
+              <span className="text-xs font-semibold text-ink">{t(`home.${key}`)}</span>
             </Link>
           ))}
         </div>
@@ -137,11 +148,8 @@ export default function HomePage() {
       {/* Popular Near You */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">{t('home.nearYou')}</h2>
-          <Link
-            to="/vendors"
-            className="text-sm text-primary-500 hover:text-primary-600 font-medium"
-          >
+          <h2 className="text-lg font-bold font-display text-ink">{t('home.nearYou')}</h2>
+          <Link to="/vendors" className="text-sm text-brand-500 hover:text-brand-600 font-semibold">
             {t('home.viewAll')}
           </Link>
         </div>
@@ -149,12 +157,8 @@ export default function HomePage() {
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
-                <div className="h-36 bg-gray-200" />
-                <div className="p-3 space-y-2">
-                  <div className="h-4 bg-gray-200 rounded w-3/4" />
-                  <div className="h-3 bg-gray-200 rounded w-1/2" />
-                </div>
+              <div key={i} className="rounded-2xl border border-line overflow-hidden bg-surface animate-pulse">
+                <div className="h-44 bg-surface-sunken" />
               </div>
             ))}
           </div>
@@ -165,11 +169,12 @@ export default function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
-            <div className="w-20 h-20 bg-primary-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-4xl">{'🍕'}</span>
+          <div className="bg-surface rounded-2xl border border-line p-10 text-center">
+            <div className="w-20 h-20 bg-brand-500/10 rounded-full grid place-items-center mx-auto mb-4">
+              <FaceFrownIcon className="w-10 h-10 text-brand-500" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">{t('vendor.noResults')}</h3>
+            <h3 className="text-xl font-bold font-display text-ink mb-1">{t('vendor.noResults')}</h3>
+            <p className="text-ink-soft text-sm">{t('app.tagline')}</p>
           </div>
         )}
       </section>

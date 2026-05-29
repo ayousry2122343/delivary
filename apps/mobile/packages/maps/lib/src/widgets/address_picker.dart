@@ -72,7 +72,7 @@ class _AddressPickerWidgetState extends State<AddressPickerWidget> {
         ),
         const Center(child: Padding(
           padding: EdgeInsets.only(bottom: 36),
-          child: Icon(Icons.location_pin, size: 48, color: Color(0xFFF97316)),
+          child: Icon(Icons.location_pin, size: 48, color: Color(0xFFFF5E1F)),
         )),
         Positioned(
           bottom: 16, left: 16, right: 16,

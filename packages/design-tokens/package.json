@@ -8,14 +8,19 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./tokens.css": "./dist/tokens.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "build:css": "tsx scripts/build-css.ts",
     "lint": "echo 'no lint'",
-    "test": "echo 'no tests'"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
-    "typescript": "^5.6.3"
+    "tsx": "^4.21.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.9"
   }
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '@/contexts/auth-context';
 import { setLanguage } from '@/lib/i18n';
 
@@ -45,15 +46,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary-500 to-primary-700 px-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-sm">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-canvas px-4">
+      <div className="rounded-2xl border border-line bg-surface shadow-2xl shadow-black/10 p-8 w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-primary-500 rounded-2xl flex items-center justify-center text-white font-bold text-3xl mx-auto mb-4">
+          <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-saffron rounded-2xl grid place-items-center text-white font-display font-extrabold text-3xl mx-auto mb-4">
             D
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('auth.welcome')}</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <h1 className="text-2xl font-display font-bold text-ink">{t('auth.welcome')}</h1>
+          <p className="text-ink-soft text-sm mt-1">
             {step === 'phone'
               ? t('auth.loginSubtitle')
               : t('auth.otpSubtitle', { phone })}
@@ -63,7 +64,7 @@ export default function LoginPage() {
         {step === 'phone' ? (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-ink mb-1">
                 {t('auth.phone')}
               </label>
               <input
@@ -72,16 +73,16 @@ export default function LoginPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+201234567890"
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                className="w-full px-4 py-3 bg-surface-sunken border border-line rounded-xl text-base font-num tabular-nums text-ink focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all"
               />
             </div>
 
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+            {error && <p className="text-danger text-sm text-center">{error}</p>}
 
             <button
               type="submit"
               disabled={loading || !phone}
-              className="w-full bg-primary-500 text-white font-semibold py-3 rounded-xl hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full justify-center bg-brand-500 text-white font-semibold py-3 rounded-xl hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg shadow-brand-500/25"
             >
               {loading ? (
                 <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -93,7 +94,7 @@ export default function LoginPage() {
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-ink mb-1">
                 {t('auth.otp')}
               </label>
               <input
@@ -103,16 +104,16 @@ export default function LoginPage() {
                 onChange={(e) => setOtp(e.target.value)}
                 placeholder="123456"
                 maxLength={6}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl text-center text-2xl tracking-[0.5em] font-mono focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                className="w-full px-4 py-3 bg-surface-sunken border border-line rounded-xl text-center text-2xl tracking-[0.5em] font-num tabular-nums text-ink focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all"
               />
             </div>
 
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+            {error && <p className="text-danger text-sm text-center">{error}</p>}
 
             <button
               type="submit"
               disabled={loading || otp.length < 6}
-              className="w-full bg-primary-500 text-white font-semibold py-3 rounded-xl hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full justify-center bg-brand-500 text-white font-semibold py-3 rounded-xl hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg shadow-brand-500/25"
             >
               {loading ? (
                 <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -123,9 +124,10 @@ export default function LoginPage() {
 
             <button
               type="button"
-              className="w-full text-sm text-gray-500 hover:text-primary-500 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 text-sm text-ink-soft hover:text-brand-500 transition-colors"
               onClick={goBack}
             >
+              <ArrowLeftIcon className="w-4 h-4 rtl:rotate-180" />
               {t('auth.editPhone')}
             </button>
           </form>
@@ -133,7 +135,7 @@ export default function LoginPage() {
       </div>
 
       <button
-        className="mt-6 text-white/70 hover:text-white text-sm transition-colors"
+        className="mt-6 text-ink-soft hover:text-brand-500 text-sm transition-colors"
         onClick={() => setLanguage(i18n.language === 'ar' ? 'en' : 'ar')}
       >
         {i18n.language === 'ar' ? 'English' : 'العربية'}

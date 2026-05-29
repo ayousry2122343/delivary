@@ -20,6 +20,12 @@ export const colors = {
     500: '#1E5A8C',
     700: '#1E4A8C',
   },
+  /** Saffron Table accent — ratings, deals, rewards highlights (single ownable job). */
+  saffron: '#F2A900',
+  /** Souq Noor gold — the "Noor" tracking line, rewards, hero moments. */
+  noorGold: '#E8B23A',
+  /** Trust / secondary brand color (tracking route base, trust cues). */
+  teal: '#0F6E63',
   success: '#2A7F4B',
   warning: '#F59E0B',
   danger: '#DC2626',
@@ -38,3 +44,28 @@ export const colors = {
 } as const;
 
 export type ColorPalette = typeof colors;
+
+/**
+ * Saffron Table semantic surfaces (customer-web + mobile).
+ * Light is the default @theme; dark is applied via `html.dark`.
+ */
+export const customerSurfaces = {
+  light: {
+    canvas: '#FBF7F2',
+    surface: '#FFFFFF',
+    surfaceSunken: '#F5ECE2',
+    ink: '#1A1410',
+    inkSoft: '#6E5F54',
+    line: '#EFE6DC',
+  },
+  dark: {
+    canvas: '#14110F',
+    surface: '#1F1A17',
+    surface2: '#2A2320',
+    ink: '#FBF7F2',
+    inkSoft: '#B8A99E',
+    line: '#3A322D',
+  },
+} as const;
+
+export type CustomerSurfaces = typeof customerSurfaces;

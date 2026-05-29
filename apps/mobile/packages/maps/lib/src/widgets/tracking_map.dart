@@ -51,7 +51,7 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget> {
           Polyline(
             polylineId: const PolylineId('route'),
             points: state.routePolyline!,
-            color: const Color(0xFFF97316),
+            color: const Color(0xFFE8B23A), // Souq Noor gold — branded tracking route
             width: 4,
           ),
         };
