@@ -108,7 +108,7 @@ onMounted(loadCustomers);
       </Column>
 
       <Column field="phone" :header="t('customers.phone')" style="min-width: 140px">
-        <template #body="{ data }">{{ data.phone || '—' }}</template>
+        <template #body="{ data }"><span class="num">{{ data.phone || '—' }}</span></template>
       </Column>
 
       <Column field="email" :header="t('customers.email')" style="min-width: 180px">
@@ -122,12 +122,12 @@ onMounted(loadCustomers);
       </Column>
 
       <Column field="_count.orders" :header="t('customers.orders')" style="min-width: 80px">
-        <template #body="{ data }">{{ data._count?.orders ?? 0 }}</template>
+        <template #body="{ data }"><span class="num">{{ data._count?.orders ?? 0 }}</span></template>
       </Column>
 
       <Column field="lastLoginAt" :header="t('customers.lastLogin')" style="min-width: 120px">
         <template #body="{ data }">
-          <span v-if="data.lastLoginAt">{{ new Date(data.lastLoginAt).toLocaleDateString() }}</span>
+          <span v-if="data.lastLoginAt" class="num">{{ new Date(data.lastLoginAt).toLocaleDateString() }}</span>
           <span v-else class="text-muted">—</span>
         </template>
       </Column>
@@ -150,7 +150,7 @@ onMounted(loadCustomers);
 .filter-search { min-width: 250px; }
 .filter-select { min-width: 160px; }
 .customers-table { border-radius: 12px; overflow: hidden; }
-.customer-name { font-weight: 600; color: #0f172a; }
-.text-muted { color: #94a3b8; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.customer-name { font-weight: 600; color: var(--text-color); }
+.text-muted { color: var(--text-color-2); }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

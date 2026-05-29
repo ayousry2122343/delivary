@@ -74,8 +74,8 @@ onMounted(async () => {
                 <div class="detail-row"><span class="detail-label">{{ t('corporate.billingEmail') }}</span><span>{{ account.billingEmail }}</span></div>
                 <div class="detail-row"><span class="detail-label">{{ t('corporate.contactEmail') }}</span><span>{{ account.contactEmail }}</span></div>
                 <div class="detail-row"><span class="detail-label">{{ t('corporate.paymentTerms') }}</span><Tag :value="account.paymentTerms" severity="info" /></div>
-                <div class="detail-row"><span class="detail-label">{{ t('corporate.budget') }}</span><span v-if="account.monthlyBudgetCap">{{ Number(account.monthlyBudgetCap).toLocaleString() }} {{ account.currency }}</span><span v-else class="text-muted">—</span></div>
-                <div class="detail-row"><span class="detail-label">{{ t('corporate.perOrderMax') }}</span><span v-if="account.perOrderMaxAmount">{{ Number(account.perOrderMaxAmount).toLocaleString() }} {{ account.currency }}</span><span v-else class="text-muted">—</span></div>
+                <div class="detail-row"><span class="detail-label">{{ t('corporate.budget') }}</span><span v-if="account.monthlyBudgetCap" class="num">{{ Number(account.monthlyBudgetCap).toLocaleString() }} {{ account.currency }}</span><span v-else class="text-muted">—</span></div>
+                <div class="detail-row"><span class="detail-label">{{ t('corporate.perOrderMax') }}</span><span v-if="account.perOrderMaxAmount" class="num">{{ Number(account.perOrderMaxAmount).toLocaleString() }} {{ account.currency }}</span><span v-else class="text-muted">—</span></div>
                 <div class="detail-row" v-if="account.registrationNumber"><span class="detail-label">{{ t('corporate.regNumber') }}</span><span>{{ account.registrationNumber }}</span></div>
               </div>
             </template>
@@ -89,10 +89,10 @@ onMounted(async () => {
           <Card v-for="dept in store.departments" :key="dept.id">
             <template #content>
               <div class="dept-header">
-                <span class="dept-name">{{ dept.name }}</span>
+                <span class="dept-name font-display">{{ dept.name }}</span>
                 <Tag :value="dept.code" severity="info" />
               </div>
-              <div class="dept-budget" v-if="dept.monthlyBudget">{{ t('corporate.budget') }}: {{ Number(dept.monthlyBudget).toLocaleString() }}</div>
+              <div class="dept-budget" v-if="dept.monthlyBudget">{{ t('corporate.budget') }}: <span class="num">{{ Number(dept.monthlyBudget).toLocaleString() }}</span></div>
               <Tag :value="dept.isActive ? t('common.yes') : t('common.no')" :severity="dept.isActive ? 'success' : 'secondary'" />
             </template>
           </Card>
@@ -115,7 +115,7 @@ onMounted(async () => {
           </Column>
           <Column field="monthlySpendingLimit" :header="t('corporate.spendLimit')" style="min-width: 100px">
             <template #body="{ data }">
-              <span v-if="data.monthlySpendingLimit">{{ Number(data.monthlySpendingLimit).toLocaleString() }}</span>
+              <span v-if="data.monthlySpendingLimit" class="num">{{ Number(data.monthlySpendingLimit).toLocaleString() }}</span>
               <span v-else class="text-muted">—</span>
             </template>
           </Column>
@@ -126,20 +126,20 @@ onMounted(async () => {
       <TabPanel value="3" :header="t('corporate.invoices')">
         <DataTable :value="store.invoices" stripedRows>
           <Column field="invoiceNumber" :header="t('corporate.invoiceNumber')" style="min-width: 140px">
-            <template #body="{ data }"><span class="invoice-num">{{ data.invoiceNumber }}</span></template>
+            <template #body="{ data }"><span class="invoice-num num">{{ data.invoiceNumber }}</span></template>
           </Column>
           <Column :header="t('corporate.period')" style="min-width: 180px">
-            <template #body="{ data }">{{ new Date(data.periodStart).toLocaleDateString() }} — {{ new Date(data.periodEnd).toLocaleDateString() }}</template>
+            <template #body="{ data }"><span class="num">{{ new Date(data.periodStart).toLocaleDateString() }} — {{ new Date(data.periodEnd).toLocaleDateString() }}</span></template>
           </Column>
           <Column field="status" :header="t('corporate.status')" style="min-width: 100px">
             <template #body="{ data }"><StatusBadge :status="data.status" /></template>
           </Column>
           <Column field="total" :header="t('corporate.total')" style="min-width: 120px">
-            <template #body="{ data }">{{ Number(data.total).toLocaleString() }} {{ data.currency }}</template>
+            <template #body="{ data }"><span class="num">{{ Number(data.total).toLocaleString() }} {{ data.currency }}</span></template>
           </Column>
           <Column field="dueAt" :header="t('corporate.dueDate')" style="min-width: 120px">
             <template #body="{ data }">
-              <span v-if="data.dueAt">{{ new Date(data.dueAt).toLocaleDateString() }}</span>
+              <span v-if="data.dueAt" class="num">{{ new Date(data.dueAt).toLocaleDateString() }}</span>
               <span v-else class="text-muted">—</span>
             </template>
           </Column>
@@ -156,12 +156,12 @@ onMounted(async () => {
 .detail-rows { display: flex; flex-direction: column; gap: 0.75rem; }
 .detail-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--surface-border); }
 .detail-row:last-child { border-bottom: none; }
-.detail-label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
-.text-muted { color: #94a3b8; }
+.detail-label { font-size: 0.85rem; color: var(--text-color-2); font-weight: 500; }
+.text-muted { color: var(--text-color-2); }
 .dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
 .dept-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
 .dept-name { font-weight: 600; }
-.dept-budget { font-size: 0.85rem; color: #64748b; margin-bottom: 0.35rem; }
+.dept-budget { font-size: 0.85rem; color: var(--text-color-2); margin-bottom: 0.35rem; }
 .invoice-num { font-weight: 600; font-family: monospace; }
-.empty-state, .loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.empty-state, .loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

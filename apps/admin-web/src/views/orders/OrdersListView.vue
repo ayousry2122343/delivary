@@ -98,7 +98,7 @@ onMounted(loadOrders);
       class="orders-table"
     >
       <Column field="orderNumber" :header="t('orders.orderNumber')" style="min-width: 120px">
-        <template #body="{ data }"><span class="order-number">{{ data.orderNumber }}</span></template>
+        <template #body="{ data }"><span class="order-number num">{{ data.orderNumber }}</span></template>
       </Column>
       <Column field="customerName" :header="t('orders.customer')" style="min-width: 150px">
         <template #body="{ data }"><div class="cell-primary">{{ data.customerName || data.customerPhone }}</div></template>
@@ -108,11 +108,11 @@ onMounted(loadOrders);
         <template #body="{ data }"><StatusBadge :status="data.status" /></template>
       </Column>
       <Column field="total" :header="t('orders.total')" style="min-width: 110px">
-        <template #body="{ data }"><span class="order-total">{{ formatCurrency(data.total) }}</span></template>
+        <template #body="{ data }"><span class="order-total num">{{ formatCurrency(data.total) }}</span></template>
       </Column>
       <Column field="paymentMethod" :header="t('orders.payment')" style="min-width: 100px" />
       <Column field="createdAt" :header="t('orders.date')" style="min-width: 160px">
-        <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>
+        <template #body="{ data }"><span class="num">{{ formatDate(data.createdAt) }}</span></template>
       </Column>
       <Column :header="t('common.actions')" style="min-width: 80px">
         <template #body="{ data }">
@@ -129,8 +129,8 @@ onMounted(loadOrders);
 .filter-search { min-width: 250px; }
 .filter-select { min-width: 180px; }
 .orders-table { border-radius: 12px; overflow: hidden; }
-.order-number { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0f172a; }
+.order-number { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--text-color); }
 .cell-primary { font-weight: 500; }
-.order-total { font-weight: 600; color: #0f172a; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.order-total { font-weight: 600; color: var(--text-color); }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

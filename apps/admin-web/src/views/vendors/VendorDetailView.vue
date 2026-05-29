@@ -121,20 +121,20 @@ onMounted(async () => {
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('vendors.commission') }}</span>
-                  <span>{{ vendor.commissionPct }}%</span>
+                  <span class="num">{{ vendor.commissionPct }}%</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('vendors.rating') }}</span>
-                  <span v-if="vendor.rating">{{ vendor.rating.toFixed(1) }} ★</span>
+                  <span v-if="vendor.rating" class="num">{{ vendor.rating.toFixed(1) }} <i class="pi pi-star-fill" /></span>
                   <span v-else class="text-muted">{{ t('vendors.noRating') }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('vendors.orders') }}</span>
-                  <span>{{ vendor.totalOrders }}</span>
+                  <span class="num">{{ vendor.totalOrders }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('vendors.contactPhone') }}</span>
-                  <span>{{ vendor.contactPhone || '—' }}</span>
+                  <span class="num">{{ vendor.contactPhone || '—' }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('vendors.contactEmail') }}</span>
@@ -198,11 +198,11 @@ onMounted(async () => {
           <Card v-for="branch in store.branches" :key="branch.id" class="branch-card">
             <template #content>
               <div class="branch-header">
-                <span class="branch-name">{{ branch.nameEn }}</span>
+                <span class="branch-name font-display">{{ branch.nameEn }}</span>
                 <Tag v-if="branch.isMain" value="Main" severity="info" />
               </div>
               <div class="branch-address">{{ branch.address }}</div>
-              <div v-if="branch.phone" class="branch-phone"><i class="pi pi-phone" /> {{ branch.phone }}</div>
+              <div v-if="branch.phone" class="branch-phone num"><i class="pi pi-phone" /> {{ branch.phone }}</div>
             </template>
           </Card>
         </div>
@@ -221,18 +221,18 @@ onMounted(async () => {
 .detail-rows { display: flex; flex-direction: column; gap: 0.75rem; }
 .detail-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--surface-border); }
 .detail-row:last-child { border-bottom: none; }
-.detail-label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
-.text-muted { color: #94a3b8; }
+.detail-label { font-size: 0.85rem; color: var(--text-color-2); font-weight: 500; }
+.text-muted { color: var(--text-color-2); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .form-field.full-width { grid-column: 1 / -1; }
 .w-full { width: 100%; }
 .form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--surface-border); }
 .branches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
 .branch-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
 .branch-name { font-weight: 600; }
-.branch-address { font-size: 0.85rem; color: #64748b; margin-bottom: 0.35rem; }
-.branch-phone { font-size: 0.85rem; color: #334155; }
-.empty-state, .loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.branch-address { font-size: 0.85rem; color: var(--text-color-2); margin-bottom: 0.35rem; }
+.branch-phone { font-size: 0.85rem; color: var(--text-color); }
+.empty-state, .loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

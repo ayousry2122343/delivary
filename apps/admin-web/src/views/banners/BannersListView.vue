@@ -81,11 +81,11 @@ onMounted(loadBanners);
             <Tag :value="banner.status" :severity="banner.status === 'ACTIVE' ? 'success' : 'secondary'" class="banner-status-tag" />
           </div>
           <div class="banner-info">
-            <div class="banner-title">{{ banner.titleEn }}</div>
+            <div class="banner-title font-display">{{ banner.titleEn }}</div>
             <div class="banner-title-ar">{{ banner.titleAr }}</div>
             <div class="banner-meta">
-              <span>{{ t('banners.position') }}: {{ banner.position }}</span>
-              <span v-if="banner.endsAt">{{ t('banners.endsAt') }}: {{ new Date(banner.endsAt).toLocaleDateString() }}</span>
+              <span>{{ t('banners.position') }}: <span class="num">{{ banner.position }}</span></span>
+              <span v-if="banner.endsAt">{{ t('banners.endsAt') }}: <span class="num">{{ new Date(banner.endsAt).toLocaleDateString() }}</span></span>
             </div>
           </div>
           <div class="banner-actions">
@@ -118,14 +118,14 @@ onMounted(loadBanners);
 .banner-image { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
 .banner-status-tag { position: absolute; top: 8px; right: 8px; }
 .banner-info { margin-top: 0.75rem; }
-.banner-title { font-weight: 600; color: #0f172a; }
-.banner-title-ar { font-size: 0.85rem; color: #64748b; }
-.banner-meta { display: flex; gap: 1rem; font-size: 0.8rem; color: #94a3b8; margin-top: 0.35rem; }
+.banner-title { font-weight: 600; color: var(--text-color); }
+.banner-title-ar { font-size: 0.85rem; color: var(--text-color-2); }
+.banner-meta { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-color-2); margin-top: 0.35rem; }
 .banner-actions { display: flex; gap: 0.25rem; margin-top: 0.5rem; }
-.empty-state, .loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.empty-state, .loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .form-field.full-width { grid-column: 1 / -1; }
 .w-full { width: 100%; }
 </style>

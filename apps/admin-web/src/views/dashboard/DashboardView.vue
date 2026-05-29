@@ -123,73 +123,111 @@ onMounted(async () => {
   <div class="dashboard">
     <div class="page-header">
       <div>
-        <h1 class="page-title">{{ t('dashboard.title') }}</h1>
+        <h1 class="page-title font-display">{{ t('dashboard.title') }}</h1>
         <p class="page-subtitle">{{ t('dashboard.welcome', { name: auth.userDisplayName || t('app.admin') }) }}</p>
       </div>
       <Select v-model="trendPeriod" :options="periodOptions" optionLabel="label" optionValue="value" @change="loadTrends" class="period-select" />
     </div>
 
-    <div v-if="kpis" class="stats-grid">
-      <div v-for="stat in stats" :key="stat.label" class="stat-card">
-        <div class="stat-icon-wrap" :style="{ background: stat.bg, boxShadow: `0 8px 24px ${stat.shadow}` }">
-          <i :class="stat.icon" />
+    <div class="bento-grid">
+      <!-- KPI tiles -->
+      <template v-if="kpis">
+        <div v-for="stat in stats" :key="stat.label" class="bento-tile kpi-tile">
+          <div class="stat-icon-wrap" :style="{ background: stat.bg, boxShadow: `0 8px 24px ${stat.shadow}` }">
+            <i :class="stat.icon" />
+          </div>
+          <div class="stat-body">
+            <span class="stat-value num font-display">{{ stat.value }}</span>
+            <span class="stat-label font-display">{{ stat.label }}</span>
+          </div>
         </div>
-        <div class="stat-body">
-          <span class="stat-value">{{ stat.value }}</span>
-          <span class="stat-label">{{ stat.label }}</span>
-        </div>
-      </div>
-    </div>
+      </template>
 
-    <div class="charts-row">
-      <Card class="chart-card">
-        <template #title>{{ t('dashboard.ordersTrend') }}</template>
+      <!-- Orders trend chart tile (large) -->
+      <Card class="bento-tile chart-tile chart-tile--orders">
+        <template #title><span class="font-display">{{ t('dashboard.ordersTrend') }}</span></template>
         <template #content>
           <div class="chart-container">
             <Chart type="line" :data="ordersChartData" :options="chartOptions" />
           </div>
         </template>
       </Card>
-      <Card class="chart-card">
-        <template #title>{{ t('dashboard.revenueTrend') }}</template>
+
+      <!-- Revenue trend chart tile -->
+      <Card class="bento-tile chart-tile chart-tile--revenue">
+        <template #title><span class="font-display">{{ t('dashboard.revenueTrend') }}</span></template>
         <template #content>
           <div class="chart-container">
             <Chart type="line" :data="revenueChartData" :options="chartOptions" />
           </div>
         </template>
       </Card>
-    </div>
 
-    <Card class="top-vendors-card">
-      <template #title>{{ t('dashboard.topVendors') }}</template>
-      <template #content>
-        <DataTable :value="topVendors" stripedRows>
-          <Column field="vendorName" :header="t('vendors.name')" />
-          <Column field="totalOrders" :header="t('vendors.orders')" />
-          <Column field="totalRevenue" :header="t('dashboard.revenue')">
-            <template #body="{ data }">{{ data.totalRevenue.toFixed(0) }} SAR</template>
-          </Column>
-        </DataTable>
-      </template>
-    </Card>
+      <!-- Recent / top vendors list tile (wide) -->
+      <Card class="bento-tile vendors-tile">
+        <template #title><span class="font-display">{{ t('dashboard.topVendors') }}</span></template>
+        <template #content>
+          <DataTable :value="topVendors" stripedRows>
+            <Column field="vendorName" :header="t('vendors.name')" />
+            <Column field="totalOrders" :header="t('vendors.orders')">
+              <template #body="{ data }"><span class="num">{{ data.totalOrders }}</span></template>
+            </Column>
+            <Column field="totalRevenue" :header="t('dashboard.revenue')">
+              <template #body="{ data }"><span class="num">{{ data.totalRevenue.toFixed(0) }} SAR</span></template>
+            </Column>
+          </DataTable>
+        </template>
+      </Card>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .dashboard { max-width: 1200px; }
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap; }
-.page-title { font-size: 1.75rem; font-weight: 800; color: #0f172a; letter-spacing: -0.025em; }
-.page-subtitle { color: #64748b; font-size: 0.95rem; margin-top: 0.25rem; }
+.page-title { font-size: 1.75rem; font-weight: 800; color: var(--text-color); letter-spacing: -0.025em; }
+.page-subtitle { color: var(--text-color-2); font-size: 0.95rem; margin-top: 0.25rem; }
 .period-select { min-width: 130px; }
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.75rem; }
-.stat-card { background: white; border: 1px solid var(--surface-border); border-radius: 14px; padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem; transition: all 0.2s ease; }
-.stat-card:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); transform: translateY(-2px); }
+
+/* BENTO grid */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: minmax(120px, auto);
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.bento-tile {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  transition: all 0.2s ease;
+}
+.bento-tile:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); transform: translateY(-2px); }
+
+/* compact KPI tiles span 3 cols each */
+.kpi-tile {
+  grid-column: span 3;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
 .stat-icon-wrap { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem; flex-shrink: 0; }
 .stat-body { display: flex; flex-direction: column; }
-.stat-value { font-size: 1.75rem; font-weight: 800; color: #0f172a; line-height: 1; letter-spacing: -0.03em; }
-.stat-label { font-size: 0.8rem; color: #64748b; font-weight: 500; margin-top: 0.35rem; }
-.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.75rem; }
-@media (max-width: 991px) { .charts-row { grid-template-columns: 1fr; } }
+.stat-value { font-size: 1.75rem; font-weight: 800; color: var(--text-color); line-height: 1; letter-spacing: -0.03em; }
+.stat-label { font-size: 0.8rem; color: var(--text-color-2); font-weight: 500; margin-top: 0.35rem; }
+
+/* larger chart tiles */
+.chart-tile { grid-column: span 6; }
+.vendors-tile { grid-column: span 12; }
 .chart-container { height: 250px; position: relative; }
-.top-vendors-card { margin-bottom: 1.5rem; }
+
+@media (max-width: 991px) {
+  .kpi-tile { grid-column: span 6; }
+  .chart-tile { grid-column: span 12; }
+}
+@media (max-width: 575px) {
+  .kpi-tile { grid-column: span 12; }
+}
 </style>

@@ -111,7 +111,7 @@ onMounted(() => store.fetchOrder(orderId));
           <Card class="summary-card">
             <template #content>
               <div class="summary-label">{{ t('orders.total') }}</div>
-              <div class="summary-value">{{ formatCurrency(order.total) }}</div>
+              <div class="summary-value num">{{ formatCurrency(order.total) }}</div>
             </template>
           </Card>
           <Card class="summary-card">
@@ -130,23 +130,23 @@ onMounted(() => store.fetchOrder(orderId));
 
         <!-- Order Items -->
         <Card class="items-card">
-          <template #title>{{ t('orders.items') }}</template>
+          <template #title><span class="font-display">{{ t('orders.items') }}</span></template>
           <template #content>
             <DataTable :value="order.items" stripedRows>
               <Column field="productNameEn" :header="t('orders.product')" />
               <Column field="quantity" :header="t('orders.qty')" style="width: 80px" />
               <Column field="unitPrice" :header="t('orders.unitPrice')">
-                <template #body="{ data }">{{ formatCurrency(data.unitPrice) }}</template>
+                <template #body="{ data }"><span class="num">{{ formatCurrency(data.unitPrice) }}</span></template>
               </Column>
               <Column field="totalPrice" :header="t('orders.itemTotal')">
-                <template #body="{ data }">{{ formatCurrency(data.totalPrice) }}</template>
+                <template #body="{ data }"><span class="num">{{ formatCurrency(data.totalPrice) }}</span></template>
               </Column>
             </DataTable>
             <div class="order-totals">
-              <div class="total-row"><span>{{ t('orders.subtotal') }}</span><span>{{ formatCurrency(order.subtotal) }}</span></div>
-              <div class="total-row"><span>{{ t('orders.deliveryFee') }}</span><span>{{ formatCurrency(order.deliveryFee) }}</span></div>
-              <div v-if="order.discount > 0" class="total-row discount"><span>{{ t('orders.discount') }}</span><span>-{{ formatCurrency(order.discount) }}</span></div>
-              <div class="total-row grand-total"><span>{{ t('orders.grandTotal') }}</span><span>{{ formatCurrency(order.total) }}</span></div>
+              <div class="total-row"><span>{{ t('orders.subtotal') }}</span><span class="num">{{ formatCurrency(order.subtotal) }}</span></div>
+              <div class="total-row"><span>{{ t('orders.deliveryFee') }}</span><span class="num">{{ formatCurrency(order.deliveryFee) }}</span></div>
+              <div v-if="order.discount > 0" class="total-row discount"><span>{{ t('orders.discount') }}</span><span class="num">-{{ formatCurrency(order.discount) }}</span></div>
+              <div class="total-row grand-total"><span>{{ t('orders.grandTotal') }}</span><span class="num">{{ formatCurrency(order.total) }}</span></div>
             </div>
           </template>
         </Card>
@@ -154,21 +154,21 @@ onMounted(() => store.fetchOrder(orderId));
         <!-- People -->
         <div class="people-row">
           <Card class="people-card">
-            <template #title>{{ t('orders.customer') }}</template>
+            <template #title><span class="font-display">{{ t('orders.customer') }}</span></template>
             <template #content>
               <div class="person-name">{{ order.customerName || '—' }}</div>
-              <div class="person-detail">{{ order.customerPhone }}</div>
+              <div class="person-detail num">{{ order.customerPhone }}</div>
             </template>
           </Card>
           <Card class="people-card">
-            <template #title>{{ t('orders.vendor') }}</template>
+            <template #title><span class="font-display">{{ t('orders.vendor') }}</span></template>
             <template #content>
               <div class="person-name">{{ order.vendorNameEn }}</div>
               <div class="person-detail">{{ order.vendorNameAr }}</div>
             </template>
           </Card>
           <Card class="people-card">
-            <template #title>{{ t('orders.driver') }}</template>
+            <template #title><span class="font-display">{{ t('orders.driver') }}</span></template>
             <template #content>
               <div v-if="order.driverName" class="person-name">{{ order.driverName }}</div>
               <div v-else class="person-detail">{{ t('orders.noDriver') }}</div>
@@ -180,13 +180,13 @@ onMounted(() => store.fetchOrder(orderId));
       <!-- Sidebar: Timeline -->
       <div class="order-sidebar">
         <Card>
-          <template #title>{{ t('orders.timeline') }}</template>
+          <template #title><span class="font-display">{{ t('orders.timeline') }}</span></template>
           <template #content>
             <Timeline :value="order.statusHistory" class="order-timeline">
               <template #content="{ item }">
                 <div class="timeline-entry">
                   <StatusBadge :status="item.status" />
-                  <div class="timeline-date">{{ formatDate(item.createdAt) }}</div>
+                  <div class="timeline-date num">{{ formatDate(item.createdAt) }}</div>
                   <div v-if="item.note" class="timeline-note">{{ item.note }}</div>
                 </div>
               </template>
@@ -194,7 +194,7 @@ onMounted(() => store.fetchOrder(orderId));
           </template>
         </Card>
         <Card v-if="order.specialNotes">
-          <template #title>{{ t('orders.notes') }}</template>
+          <template #title><span class="font-display">{{ t('orders.notes') }}</span></template>
           <template #content><p class="order-notes">{{ order.specialNotes }}</p></template>
         </Card>
       </div>
@@ -212,8 +212,8 @@ onMounted(() => store.fetchOrder(orderId));
 .summary-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .summary-card { text-align: center; }
 .summary-card.express { border: 1px solid #f59e0b; }
-.summary-label { font-size: 0.8rem; color: #64748b; margin-bottom: 0.5rem; font-weight: 500; }
-.summary-value { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+.summary-label { font-size: 0.8rem; color: var(--text-color-2); margin-bottom: 0.5rem; font-weight: 500; }
+.summary-value { font-size: 1.25rem; font-weight: 700; color: var(--text-color); }
 .items-card { margin-bottom: 1.5rem; }
 .order-totals { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--surface-border); max-width: 300px; margin-inline-start: auto; }
 .total-row { display: flex; justify-content: space-between; padding: 0.35rem 0; font-size: 0.9rem; }
@@ -221,12 +221,12 @@ onMounted(() => store.fetchOrder(orderId));
 .total-row.grand-total { font-weight: 700; font-size: 1rem; border-top: 1px solid var(--surface-border); padding-top: 0.5rem; margin-top: 0.25rem; }
 .people-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 @media (max-width: 768px) { .people-row { grid-template-columns: 1fr; } }
-.person-name { font-weight: 600; color: #0f172a; }
-.person-detail { font-size: 0.85rem; color: #64748b; margin-top: 0.25rem; }
+.person-name { font-weight: 600; color: var(--text-color); }
+.person-detail { font-size: 0.85rem; color: var(--text-color-2); margin-top: 0.25rem; }
 .order-timeline :deep(.p-timeline-event-content) { padding-bottom: 1.25rem; }
 .timeline-entry { display: flex; flex-direction: column; gap: 0.25rem; }
-.timeline-date { font-size: 0.75rem; color: #64748b; }
-.timeline-note { font-size: 0.8rem; color: #334155; font-style: italic; }
-.order-notes { font-size: 0.9rem; color: #334155; line-height: 1.5; }
-.loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.timeline-date { font-size: 0.75rem; color: var(--text-color-2); }
+.timeline-note { font-size: 0.8rem; color: var(--text-color); font-style: italic; }
+.order-notes { font-size: 0.9rem; color: var(--text-color); line-height: 1.5; }
+.loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

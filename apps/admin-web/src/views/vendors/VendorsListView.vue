@@ -163,7 +163,7 @@ onMounted(loadVendors);
             <img v-if="data.logoUrl" :src="data.logoUrl" class="vendor-logo" :alt="data.nameEn" />
             <div v-else class="vendor-logo-placeholder">{{ data.nameEn.charAt(0) }}</div>
             <div>
-              <div class="vendor-name">{{ data.nameEn }}</div>
+              <div class="vendor-name font-display">{{ data.nameEn }}</div>
               <div class="vendor-name-ar">{{ data.nameAr }}</div>
             </div>
           </div>
@@ -179,14 +179,16 @@ onMounted(loadVendors);
       </Column>
 
       <Column field="commissionPct" :header="t('vendors.commission')" style="min-width: 100px">
-        <template #body="{ data }">{{ data.commissionPct }}%</template>
+        <template #body="{ data }"><span class="num">{{ data.commissionPct }}%</span></template>
       </Column>
 
-      <Column field="totalOrders" :header="t('vendors.orders')" style="min-width: 100px" />
+      <Column field="totalOrders" :header="t('vendors.orders')" style="min-width: 100px">
+        <template #body="{ data }"><span class="num">{{ data.totalOrders }}</span></template>
+      </Column>
 
       <Column field="rating" :header="t('vendors.rating')" style="min-width: 80px">
         <template #body="{ data }">
-          <span v-if="data.rating">{{ data.rating.toFixed(1) }} ★</span>
+          <span v-if="data.rating" class="num">{{ data.rating.toFixed(1) }} <i class="pi pi-star-fill rating-star"></i></span>
           <span v-else class="text-muted">—</span>
         </template>
       </Column>
@@ -252,13 +254,14 @@ onMounted(loadVendors);
 .vendor-name-cell { display: flex; align-items: center; gap: 0.75rem; }
 .vendor-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
 .vendor-logo-placeholder { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #FF5E1F 0%, #F04205 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; }
-.vendor-name { font-weight: 600; color: #0f172a; }
-.vendor-name-ar { font-size: 0.8rem; color: #64748b; }
-.text-muted { color: #94a3b8; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.vendor-name { font-weight: 600; color: var(--text-color); }
+.vendor-name-ar { font-size: 0.8rem; color: var(--text-color-2); }
+.text-muted { color: var(--text-color-2); }
+.rating-star { color: #F59E0B; font-size: 0.8rem; }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .form-field.full-width { grid-column: 1 / -1; }
 .w-full { width: 100%; }
 </style>

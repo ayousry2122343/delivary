@@ -73,7 +73,7 @@ function toggleLocale() {
     <div class="login-card">
       <div class="login-header">
         <div class="logo-mark">D</div>
-        <h1>{{ t('app.name') }} {{ t('app.admin') }}</h1>
+        <h1 class="font-display">{{ t('app.name') }} {{ t('app.admin') }}</h1>
         <p>{{ t('auth.loginSubtitle') }}</p>
       </div>
 
@@ -180,12 +180,12 @@ function toggleLocale() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+  background: linear-gradient(135deg, var(--surface-ground) 0%, var(--surface-section) 100%);
   padding: 1rem;
 }
 
 .login-card {
-  background: white;
+  background: var(--surface-card);
   border-radius: 16px;
   padding: 2.5rem;
   width: 100%;
@@ -215,12 +215,12 @@ function toggleLocale() {
 .login-header h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-color);
   margin-bottom: 0.25rem;
 }
 
 .login-header p {
-  color: #6b7280;
+  color: var(--text-color-2);
   font-size: 0.9rem;
 }
 
@@ -240,7 +240,7 @@ function toggleLocale() {
 .field label {
   font-size: 0.85rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-color);
 }
 
 .w-full {
@@ -251,6 +251,6 @@ function toggleLocale() {
   text-align: center;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--surface-border);
 }
 </style>

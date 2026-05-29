@@ -82,23 +82,23 @@ onMounted(() => store.fetchCampaign(campaignId));
     <div class="campaign-meta">
       <StatusBadge :status="campaign.status" />
       <Tag :value="campaign.channel" :severity="channelSeverity[campaign.channel] || 'secondary'" />
-      <span v-if="campaign.recipientCount" class="meta-item"><i class="pi pi-users" /> {{ campaign.recipientCount }} {{ t('campaigns.recipients') }}</span>
-      <span v-if="campaign.scheduledAt" class="meta-item"><i class="pi pi-clock" /> {{ new Date(campaign.scheduledAt).toLocaleString() }}</span>
-      <span v-if="campaign.sentAt" class="meta-item"><i class="pi pi-check" /> {{ t('campaigns.sentAt') }}: {{ new Date(campaign.sentAt).toLocaleString() }}</span>
+      <span v-if="campaign.recipientCount" class="meta-item"><i class="pi pi-users" /> <span class="num">{{ campaign.recipientCount }}</span> {{ t('campaigns.recipients') }}</span>
+      <span v-if="campaign.scheduledAt" class="meta-item"><i class="pi pi-clock" /> <span class="num">{{ new Date(campaign.scheduledAt).toLocaleString() }}</span></span>
+      <span v-if="campaign.sentAt" class="meta-item"><i class="pi pi-check" /> {{ t('campaigns.sentAt') }}: <span class="num">{{ new Date(campaign.sentAt).toLocaleString() }}</span></span>
     </div>
 
     <div class="content-grid">
       <Card>
         <template #title>English</template>
         <template #content>
-          <h3 class="content-title">{{ campaign.titleEn }}</h3>
+          <h3 class="content-title font-display">{{ campaign.titleEn }}</h3>
           <p class="content-body">{{ campaign.bodyEn }}</p>
         </template>
       </Card>
       <Card>
         <template #title>العربية</template>
         <template #content>
-          <h3 class="content-title" dir="rtl">{{ campaign.titleAr }}</h3>
+          <h3 class="content-title font-display" dir="rtl">{{ campaign.titleAr }}</h3>
           <p class="content-body" dir="rtl">{{ campaign.bodyAr }}</p>
         </template>
       </Card>
@@ -120,13 +120,13 @@ onMounted(() => store.fetchCampaign(campaignId));
 
 <style scoped>
 .campaign-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-.meta-item { display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: #64748b; }
+.meta-item { display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--text-color-2); }
 .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-.content-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: #0f172a; }
-.content-body { font-size: 0.95rem; color: #334155; line-height: 1.6; white-space: pre-line; }
+.content-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-color); }
+.content-body { font-size: 0.95rem; color: var(--text-color); line-height: 1.6; white-space: pre-line; }
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .w-full { width: 100%; }
-.loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 @media (max-width: 768px) { .content-grid { grid-template-columns: 1fr; } }
 </style>

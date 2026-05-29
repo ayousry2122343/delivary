@@ -107,9 +107,11 @@ onMounted(loadCampaigns);
       <Column field="status" :header="t('campaigns.status')" style="min-width: 110px">
         <template #body="{ data }"><StatusBadge :status="data.status" /></template>
       </Column>
-      <Column field="recipientCount" :header="t('campaigns.recipients')" style="min-width: 100px" />
+      <Column field="recipientCount" :header="t('campaigns.recipients')" style="min-width: 100px">
+        <template #body="{ data }"><span class="num">{{ data.recipientCount }}</span></template>
+      </Column>
       <Column field="createdAt" :header="t('campaigns.date')" style="min-width: 120px">
-        <template #body="{ data }">{{ new Date(data.createdAt).toLocaleDateString() }}</template>
+        <template #body="{ data }"><span class="num">{{ new Date(data.createdAt).toLocaleDateString() }}</span></template>
       </Column>
       <Column :header="t('common.actions')" style="min-width: 80px">
         <template #body="{ data }">
@@ -140,11 +142,11 @@ onMounted(loadCampaigns);
 <style scoped>
 .filters-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
 .filter-select { min-width: 180px; }
-.campaign-name { font-weight: 600; color: #0f172a; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.campaign-name { font-weight: 600; color: var(--text-color); }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .form-field.full-width { grid-column: 1 / -1; }
 .w-full { width: 100%; }
 </style>

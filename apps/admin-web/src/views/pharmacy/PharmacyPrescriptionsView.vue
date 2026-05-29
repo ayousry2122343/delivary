@@ -98,7 +98,7 @@ onMounted(() => {
 
           <DataTable :value="store.prescriptions" :loading="store.loading" :lazy="true" :paginator="true" :rows="rxPagination.limit.value" :totalRecords="rxPagination.total.value" :first="rxPagination.first.value" @page="onRxPage" :rowsPerPageOptions="[10, 20, 50]" stripedRows>
             <Column field="id" :header="t('pharmacy.prescriptionId')" style="min-width: 100px">
-              <template #body="{ data }"><span class="mono-text">{{ data.id.slice(0, 8) }}...</span></template>
+              <template #body="{ data }"><span class="mono-text num">{{ data.id.slice(0, 8) }}...</span></template>
             </Column>
             <Column field="patientName" :header="t('pharmacy.patient')" style="min-width: 150px">
               <template #body="{ data }"><span class="cell-primary">{{ data.patientName }}</span></template>
@@ -119,7 +119,7 @@ onMounted(() => {
               <template #body="{ data }"><Tag :value="`${data.images?.length || 0}`" severity="info" /></template>
             </Column>
             <Column field="createdAt" :header="t('pharmacy.date')" style="min-width: 160px">
-              <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>
+              <template #body="{ data }"><span class="num">{{ formatDate(data.createdAt) }}</span></template>
             </Column>
             <template #empty><div class="empty-state">{{ t('pharmacy.noResults') }}</div></template>
           </DataTable>
@@ -140,7 +140,7 @@ onMounted(() => {
 
           <DataTable :value="store.controlledItems" :loading="store.loading" :lazy="true" :paginator="true" :rows="ctrlPagination.limit.value" :totalRecords="ctrlPagination.total.value" :first="ctrlPagination.first.value" @page="onCtrlPage" :rowsPerPageOptions="[10, 20, 50]" stripedRows>
             <Column field="orderNumber" :header="t('pharmacy.orderNumber')" style="min-width: 110px">
-              <template #body="{ data }"><span class="mono-text">{{ data.orderNumber }}</span></template>
+              <template #body="{ data }"><span class="mono-text num">{{ data.orderNumber }}</span></template>
             </Column>
             <Column field="productName" :header="t('pharmacy.productName')" style="min-width: 180px">
               <template #body="{ data }"><span class="cell-primary">{{ data.productName }}</span></template>
@@ -148,13 +148,15 @@ onMounted(() => {
             <Column field="schedule" :header="t('pharmacy.schedule')" style="min-width: 100px">
               <template #body="{ data }"><Tag :value="data.schedule" severity="danger" /></template>
             </Column>
-            <Column field="quantity" :header="t('pharmacy.quantity')" style="min-width: 80px" />
+            <Column field="quantity" :header="t('pharmacy.quantity')" style="min-width: 80px">
+              <template #body="{ data }"><span class="num">{{ data.quantity }}</span></template>
+            </Column>
             <Column field="customerName" :header="t('pharmacy.customer')" style="min-width: 140px">
               <template #body="{ data }">{{ data.customerName || '—' }}</template>
             </Column>
             <Column field="vendorName" :header="t('pharmacy.vendor')" style="min-width: 140px" />
             <Column field="createdAt" :header="t('pharmacy.date')" style="min-width: 160px">
-              <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>
+              <template #body="{ data }"><span class="num">{{ formatDate(data.createdAt) }}</span></template>
             </Column>
             <template #empty><div class="empty-state">{{ t('pharmacy.noControlled') }}</div></template>
           </DataTable>
@@ -168,8 +170,8 @@ onMounted(() => {
 .filters-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; margin-top: 1rem; flex-wrap: wrap; }
 .filter-select { min-width: 180px; }
 .date-filter { display: flex; flex-direction: column; gap: 0.25rem; }
-.date-filter label { font-size: 0.8rem; font-weight: 600; color: #64748b; }
-.mono-text { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0f172a; }
+.date-filter label { font-size: 0.8rem; font-weight: 600; color: var(--text-color-2); }
+.mono-text { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--text-color); font-variant-numeric: tabular-nums; }
 .cell-primary { font-weight: 500; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

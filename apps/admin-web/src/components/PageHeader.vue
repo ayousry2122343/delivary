@@ -8,7 +8,7 @@ defineProps<{
 <template>
   <div class="page-header">
     <div>
-      <h1 class="page-title">{{ title }}</h1>
+      <h1 class="page-title font-display">{{ title }}</h1>
       <p v-if="subtitle" class="page-subtitle">{{ subtitle }}</p>
     </div>
     <div class="page-header-actions">
@@ -30,13 +30,13 @@ defineProps<{
 .page-title {
   font-size: 1.6rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-color);
   letter-spacing: -0.025em;
   margin: 0;
 }
 
 .page-subtitle {
-  color: #64748b;
+  color: var(--text-color-2);
   font-size: 0.9rem;
   margin-top: 0.25rem;
 }

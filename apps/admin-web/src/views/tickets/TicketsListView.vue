@@ -98,7 +98,7 @@ onMounted(loadTickets);
 
     <DataTable :value="store.tickets" :loading="store.loading" :lazy="true" :paginator="true" :rows="limit" :totalRecords="total" :first="first" @page="onPage" :rowsPerPageOptions="[10, 20, 50]" stripedRows>
       <Column field="ticketNumber" :header="t('tickets.ticketNumber')" style="min-width: 110px">
-        <template #body="{ data }"><span class="ticket-number">{{ data.ticketNumber }}</span></template>
+        <template #body="{ data }"><span class="ticket-number num">{{ data.ticketNumber }}</span></template>
       </Column>
       <Column field="subject" :header="t('tickets.subject')" style="min-width: 200px">
         <template #body="{ data }"><span class="ticket-subject">{{ data.subject }}</span></template>
@@ -119,7 +119,7 @@ onMounted(loadTickets);
         <template #body="{ data }">{{ data.assignedTo?.fullName || t('tickets.unassigned') }}</template>
       </Column>
       <Column field="createdAt" :header="t('tickets.date')" style="min-width: 160px">
-        <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>
+        <template #body="{ data }"><span class="num">{{ formatDate(data.createdAt) }}</span></template>
       </Column>
       <Column :header="t('common.actions')" style="min-width: 80px">
         <template #body="{ data }">
@@ -134,7 +134,7 @@ onMounted(loadTickets);
 <style scoped>
 .filters-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
 .filter-select { min-width: 170px; }
-.ticket-number { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0f172a; }
+.ticket-number { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--text-color); }
 .ticket-subject { font-weight: 500; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

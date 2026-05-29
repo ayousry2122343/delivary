@@ -131,30 +131,30 @@ onMounted(() => store.fetchDriver(driverId));
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('drivers.deliveries') }}</span>
-                  <span>{{ driver.totalDeliveries }}</span>
+                  <span class="num">{{ driver.totalDeliveries }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('drivers.rating') }}</span>
-                  <span v-if="driver.averageRating">{{ Number(driver.averageRating).toFixed(1) }} ★ ({{ driver.totalRatings }})</span>
+                  <span v-if="driver.averageRating" class="num">{{ Number(driver.averageRating).toFixed(1) }} ★ ({{ driver.totalRatings }})</span>
                   <span v-else class="text-muted">{{ t('drivers.noRating') }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('drivers.acceptanceRate') }}</span>
-                  <span v-if="driver.acceptanceRate">{{ Number(driver.acceptanceRate).toFixed(0) }}%</span>
+                  <span v-if="driver.acceptanceRate" class="num">{{ Number(driver.acceptanceRate).toFixed(0) }}%</span>
                   <span v-else class="text-muted">—</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('drivers.completionRate') }}</span>
-                  <span v-if="driver.completionRate">{{ Number(driver.completionRate).toFixed(0) }}%</span>
+                  <span v-if="driver.completionRate" class="num">{{ Number(driver.completionRate).toFixed(0) }}%</span>
                   <span v-else class="text-muted">—</span>
                 </div>
                 <div class="detail-row" v-if="driver.onboardedAt">
                   <span class="detail-label">{{ t('drivers.onboardedAt') }}</span>
-                  <span>{{ new Date(driver.onboardedAt).toLocaleDateString() }}</span>
+                  <span class="num">{{ new Date(driver.onboardedAt).toLocaleDateString() }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('drivers.joinedAt') }}</span>
-                  <span>{{ new Date(driver.createdAt).toLocaleDateString() }}</span>
+                  <span class="num">{{ new Date(driver.createdAt).toLocaleDateString() }}</span>
                 </div>
               </div>
             </template>
@@ -168,12 +168,12 @@ onMounted(() => store.fetchDriver(driverId));
           <Card v-for="doc in driver.documents" :key="doc.id" class="doc-card">
             <template #content>
               <div class="doc-header">
-                <span class="doc-type">{{ t(`drivers.docTypes.${doc.type}`) }}</span>
+                <span class="doc-type font-display">{{ t(`drivers.docTypes.${doc.type}`) }}</span>
                 <Tag :value="doc.status" :severity="docStatusSeverity[doc.status] || 'secondary'" />
               </div>
               <div class="doc-meta">
-                <span v-if="doc.expiresAt" class="doc-expires">{{ t('drivers.expires') }}: {{ new Date(doc.expiresAt).toLocaleDateString() }}</span>
-                <span class="doc-date">{{ new Date(doc.createdAt).toLocaleDateString() }}</span>
+                <span v-if="doc.expiresAt" class="doc-expires num">{{ t('drivers.expires') }}: {{ new Date(doc.expiresAt).toLocaleDateString() }}</span>
+                <span class="doc-date num">{{ new Date(doc.createdAt).toLocaleDateString() }}</span>
               </div>
               <div v-if="doc.reviewNote" class="doc-note">{{ doc.reviewNote }}</div>
               <div v-if="doc.status === 'PENDING'" class="doc-actions">
@@ -191,13 +191,13 @@ onMounted(() => store.fetchDriver(driverId));
           <Card v-for="v in driver.vehicles" :key="v.id" class="vehicle-card">
             <template #content>
               <div class="vehicle-header">
-                <span class="vehicle-type">
+                <span class="vehicle-type font-display">
                   <i :class="vehicleIcon(v.type)" />
                   {{ t(`drivers.vehicleTypes.${v.type}`) }}
                 </span>
                 <Tag :value="v.isActive ? t('common.yes') : t('common.no')" :severity="v.isActive ? 'success' : 'secondary'" />
               </div>
-              <div class="vehicle-plate">{{ v.plateNumber }}</div>
+              <div class="vehicle-plate num">{{ v.plateNumber }}</div>
               <div class="vehicle-info" v-if="v.brand || v.model">
                 {{ [v.brand, v.model, v.year].filter(Boolean).join(' ') }}
               </div>
@@ -252,19 +252,19 @@ function vehicleIcon(type: string): string {
 .detail-rows { display: flex; flex-direction: column; gap: 0.75rem; }
 .detail-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--surface-border); }
 .detail-row:last-child { border-bottom: none; }
-.detail-label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
-.text-muted { color: #94a3b8; }
+.detail-label { font-size: 0.85rem; color: var(--text-color-2); font-weight: 500; }
+.text-muted { color: var(--text-color-2); }
 .docs-grid, .vehicles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
 .doc-header, .vehicle-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
 .doc-type, .vehicle-type { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
-.doc-meta { font-size: 0.8rem; color: #64748b; display: flex; gap: 1rem; margin-bottom: 0.35rem; }
-.doc-note { font-size: 0.85rem; color: #334155; background: var(--surface-ground); border-radius: 8px; padding: 0.5rem 0.75rem; margin-top: 0.5rem; }
+.doc-meta { font-size: 0.8rem; color: var(--text-color-2); display: flex; gap: 1rem; margin-bottom: 0.35rem; }
+.doc-note { font-size: 0.85rem; color: var(--text-color); background: var(--surface-ground); border-radius: 8px; padding: 0.5rem 0.75rem; margin-top: 0.5rem; }
 .doc-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
-.vehicle-plate { font-size: 1.1rem; font-weight: 700; color: #0f172a; letter-spacing: 0.05em; }
-.vehicle-info { font-size: 0.85rem; color: #64748b; margin-top: 0.25rem; }
-.vehicle-color { font-size: 0.8rem; color: #94a3b8; }
+.vehicle-plate { font-size: 1.1rem; font-weight: 700; color: var(--text-color); letter-spacing: 0.05em; }
+.vehicle-info { font-size: 0.85rem; color: var(--text-color-2); margin-top: 0.25rem; }
+.vehicle-color { font-size: 0.8rem; color: var(--text-color-2); }
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .w-full { width: 100%; }
-.empty-state, .loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.empty-state, .loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

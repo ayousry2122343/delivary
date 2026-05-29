@@ -78,7 +78,7 @@ onMounted(() => {
 
 <template>
   <div class="config-page">
-    <h1 class="page-title">{{ t('tenantConfig.title') }}</h1>
+    <h1 class="page-title font-display">{{ t('tenantConfig.title') }}</h1>
 
     <div class="config-grid">
       <!-- General Settings -->
@@ -157,7 +157,7 @@ onMounted(() => {
 .page-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-color);
   margin-bottom: 1.5rem;
 }
 
@@ -182,7 +182,7 @@ onMounted(() => {
 .field label {
   font-size: 0.85rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-color-2);
 }
 
 .w-full {

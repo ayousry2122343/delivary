@@ -70,15 +70,15 @@ onMounted(loadAccounts);
       <Column field="paymentTerms" :header="t('corporate.paymentTerms')" style="min-width: 100px" />
       <Column field="monthlyBudgetCap" :header="t('corporate.budget')" style="min-width: 120px">
         <template #body="{ data }">
-          <span v-if="data.monthlyBudgetCap">{{ Number(data.monthlyBudgetCap).toLocaleString() }} {{ data.currency }}</span>
+          <span v-if="data.monthlyBudgetCap" class="num">{{ Number(data.monthlyBudgetCap).toLocaleString() }} {{ data.currency }}</span>
           <span v-else class="text-muted">—</span>
         </template>
       </Column>
       <Column field="_count.members" :header="t('corporate.members')" style="min-width: 80px">
-        <template #body="{ data }">{{ data._count?.members ?? 0 }}</template>
+        <template #body="{ data }"><span class="num">{{ data._count?.members ?? 0 }}</span></template>
       </Column>
       <Column field="_count.orderTags" :header="t('corporate.ordersCount')" style="min-width: 80px">
-        <template #body="{ data }">{{ data._count?.orderTags ?? 0 }}</template>
+        <template #body="{ data }"><span class="num">{{ data._count?.orderTags ?? 0 }}</span></template>
       </Column>
       <Column :header="t('common.actions')" style="min-width: 80px">
         <template #body="{ data }">
@@ -93,8 +93,8 @@ onMounted(loadAccounts);
 <style scoped>
 .filters-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
 .filter-select { min-width: 180px; }
-.account-name { font-weight: 600; color: #0f172a; }
-.account-contact { font-size: 0.8rem; color: #64748b; }
-.text-muted { color: #94a3b8; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.account-name { font-weight: 600; color: var(--text-color); }
+.account-contact { font-size: 0.8rem; color: var(--text-color-2); }
+.text-muted { color: var(--text-color-2); }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

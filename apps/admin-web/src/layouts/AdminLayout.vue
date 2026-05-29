@@ -124,7 +124,7 @@ onMounted(() => {
         <div class="sidebar-logo" v-show="!sidebarCollapsed">
           <div class="logo-icon">D</div>
           <div class="logo-info">
-            <span class="logo-name">{{ t('app.name') }}</span>
+            <span class="logo-name font-display">{{ t('app.name') }}</span>
             <span class="logo-badge">{{ t('app.admin') }}</span>
           </div>
         </div>
@@ -292,7 +292,7 @@ onMounted(() => {
 .logo-name {
   font-weight: 700;
   font-size: 1.15rem;
-  color: white;
+  color: var(--sidebar-text-active);
   letter-spacing: -0.02em;
 }
 
@@ -317,7 +317,7 @@ onMounted(() => {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #475569;
+  color: var(--sidebar-text);
   padding: 1.5rem 0.75rem 0.5rem;
 }
 
@@ -348,7 +348,7 @@ onMounted(() => {
 
 .nav-item:hover {
   background: var(--sidebar-item-hover);
-  color: #e2e8f0;
+  color: var(--sidebar-text-active);
 }
 
 .nav-item.active {
@@ -418,7 +418,7 @@ onMounted(() => {
 .user-name {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--sidebar-text-active);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -426,13 +426,13 @@ onMounted(() => {
 
 .user-role {
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--sidebar-text);
   text-transform: capitalize;
 }
 
 .user-chevron {
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--sidebar-text);
 }
 
 /* ─── Main Area ─── */
@@ -451,7 +451,7 @@ onMounted(() => {
 /* Topbar */
 .layout-topbar {
   height: var(--topbar-height);
-  background: var(--surface-section);
+  background: var(--surface-card);
   border-bottom: 1px solid var(--surface-border);
   display: flex;
   align-items: center;
@@ -476,7 +476,7 @@ onMounted(() => {
 
 .topbar-tenant {
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-color-2);
   font-weight: 500;
   padding-inline-end: 0.5rem;
   border-inline-end: 1px solid var(--surface-border);

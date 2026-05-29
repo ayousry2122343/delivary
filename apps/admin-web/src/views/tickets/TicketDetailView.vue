@@ -152,26 +152,26 @@ onMounted(async () => {
               </div>
               <div v-if="ticket.order" class="info-item">
                 <span class="info-label">{{ t('tickets.relatedOrder') }}</span>
-                <router-link :to="`/orders/${ticket.orderId}`" class="order-link">{{ ticket.order.orderNumber }}</router-link>
+                <router-link :to="`/orders/${ticket.orderId}`" class="order-link num">{{ ticket.order.orderNumber }}</router-link>
               </div>
               <div class="info-item">
                 <span class="info-label">{{ t('tickets.date') }}</span>
-                <span>{{ formatDate(ticket.createdAt) }}</span>
+                <span class="num">{{ formatDate(ticket.createdAt) }}</span>
               </div>
               <div v-if="ticket.resolvedAt" class="info-item">
                 <span class="info-label">{{ t('tickets.resolvedAt') }}</span>
-                <span>{{ formatDate(ticket.resolvedAt) }}</span>
+                <span class="num">{{ formatDate(ticket.resolvedAt) }}</span>
               </div>
               <div v-if="ticket.escalatedAt" class="info-item">
                 <span class="info-label">{{ t('tickets.escalatedAt') }}</span>
-                <span>{{ formatDate(ticket.escalatedAt) }}</span>
+                <span class="num">{{ formatDate(ticket.escalatedAt) }}</span>
               </div>
             </div>
           </template>
         </Card>
 
         <Card>
-          <template #title>{{ t('tickets.description') }}</template>
+          <template #title><span class="font-display">{{ t('tickets.description') }}</span></template>
           <template #content>
             <p class="description-text">{{ ticket.description }}</p>
           </template>
@@ -181,7 +181,7 @@ onMounted(async () => {
       <!-- Messages Panel -->
       <div class="messages-panel">
         <Card class="messages-card">
-          <template #title>{{ t('tickets.messages') }} ({{ store.messagesTotal }})</template>
+          <template #title><span class="font-display">{{ t('tickets.messages') }} (<span class="num">{{ store.messagesTotal }}</span>)</span></template>
           <template #content>
             <div class="messages-list">
               <div v-for="msg in store.messages" :key="msg.id" class="message" :class="{ internal: msg.isInternal }">
@@ -189,7 +189,7 @@ onMounted(async () => {
                   <span class="message-sender">{{ msg.sender?.fullName || t('tickets.system') }}</span>
                   <Tag v-if="msg.sender?.role" :value="msg.sender.role.replace(/_/g, ' ')" severity="secondary" class="role-tag" />
                   <Tag v-if="msg.isInternal" :value="t('tickets.internalNote')" severity="warn" class="role-tag" />
-                  <span class="message-time">{{ formatDate(msg.createdAt) }}</span>
+                  <span class="message-time num">{{ formatDate(msg.createdAt) }}</span>
                 </div>
                 <div class="message-body">{{ msg.body }}</div>
               </div>
@@ -231,30 +231,30 @@ onMounted(async () => {
 .ticket-sidebar { display: flex; flex-direction: column; gap: 1rem; }
 .info-grid { display: flex; flex-direction: column; gap: 1rem; }
 .info-item { display: flex; flex-direction: column; gap: 0.25rem; }
-.info-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
-.order-link { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+.info-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-color-2); }
+.order-link { color: var(--delivary-primary); text-decoration: none; font-weight: 600; }
 .order-link:hover { text-decoration: underline; }
-.description-text { font-size: 0.9rem; color: #334155; line-height: 1.6; white-space: pre-line; }
+.description-text { font-size: 0.9rem; color: var(--text-color); line-height: 1.6; white-space: pre-line; }
 
 .messages-card { height: 100%; display: flex; flex-direction: column; }
 .messages-list { max-height: 500px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; padding-right: 0.5rem; }
-.message { padding: 0.75rem 1rem; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.message { padding: 0.75rem 1rem; border-radius: 10px; background: var(--surface-ground); border: 1px solid var(--surface-border); }
 .message.internal { background: #fffbeb; border-color: #fde68a; }
 .message-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap; }
-.message-sender { font-weight: 600; font-size: 0.85rem; color: #0f172a; }
+.message-sender { font-weight: 600; font-size: 0.85rem; color: var(--text-color); }
 .role-tag { font-size: 0.65rem !important; }
-.message-time { font-size: 0.75rem; color: #94a3b8; margin-inline-start: auto; }
-.message-body { font-size: 0.9rem; color: #334155; line-height: 1.5; white-space: pre-line; }
-.no-messages { text-align: center; padding: 2rem; color: #94a3b8; }
+.message-time { font-size: 0.75rem; color: var(--text-color-2); margin-inline-start: auto; }
+.message-body { font-size: 0.9rem; color: var(--text-color); line-height: 1.5; white-space: pre-line; }
+.no-messages { text-align: center; padding: 2rem; color: var(--text-color-2); }
 
-.message-input { border-top: 1px solid #e2e8f0; padding-top: 1rem; }
+.message-input { border-top: 1px solid var(--surface-border); padding-top: 1rem; }
 .message-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; }
-.internal-toggle { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #64748b; }
+.internal-toggle { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-color-2); }
 
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .w-full { width: 100%; }
-.loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 
 @media (max-width: 991px) { .ticket-layout { grid-template-columns: 1fr; } }
 </style>
