@@ -7,6 +7,8 @@ import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { AllExceptionsFilter } from '../src/common/filters/all-exceptions.filter';
 import { SMS_ADAPTER } from '../src/modules/auth/sms/sms.token';
 import { MockSmsAdapter } from '../src/modules/auth/sms/mock-sms.adapter';
+import { UserRole } from '@prisma/client';
+import { JwtTokenService } from '../src/modules/auth/services/jwt-token.service';
 
 process.env.THROTTLER_DISABLED = '1';
 
@@ -21,6 +23,10 @@ describe('Vendors (e2e)', () => {
 
   let vendorId: string;
   let branchId: string;
+
+  // Self-service (VENDOR_OWNER) fixtures
+  let vendorOwnerToken: string;
+  let ownedVendorId: string;
 
   beforeAll(async () => {
     process.env.JWT_ACCESS_SECRET ??=
@@ -50,6 +56,54 @@ describe('Vendors (e2e)', () => {
     tenantSlug = result.slug;
     tenantId = result.tenantId;
     accessToken = result.accessToken;
+
+    // Self-service setup: a VENDOR_OWNER user owning a vendor with a default branch + hours.
+    const jwtService = app.get(JwtTokenService);
+    const owner = await prisma.user.create({
+      data: {
+        tenantId,
+        role: UserRole.VENDOR_OWNER,
+        email: `owner+${tenantSlug}@test.io`,
+        passwordHash: '$2b$10$dummyhashvalue',
+        fullName: 'Self Service Owner',
+        status: 'ACTIVE',
+        emailVerified: true,
+      },
+    });
+    const ownedVendor = await prisma.vendor.create({
+      data: {
+        tenantId,
+        nameEn: 'Owned Vendor',
+        nameAr: 'مطعم مملوك',
+        slug: `owned-${tenantSlug}`,
+        ownerId: owner.id,
+        branches: {
+          create: {
+            tenantId,
+            nameEn: 'HQ Branch',
+            nameAr: 'الفرع الرئيسي',
+            latitude: 30.0444,
+            longitude: 31.2357,
+            isDefault: true,
+            workingHours: {
+              createMany: {
+                data: [
+                  { day: 'SUNDAY' as never, openTime: '09:00', closeTime: '23:00', isClosed: false },
+                  { day: 'MONDAY' as never, openTime: '09:00', closeTime: '23:00', isClosed: false },
+                ],
+              },
+            },
+          },
+        },
+      },
+    });
+    ownedVendorId = ownedVendor.id;
+    vendorOwnerToken = await jwtService.signAccessToken({
+      sub: owner.id,
+      tenantId,
+      role: UserRole.VENDOR_OWNER,
+      clientApp: 'vendor-web',
+    });
   });
 
   afterAll(async () => {
@@ -297,5 +351,74 @@ describe('Vendors (e2e)', () => {
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(res.status).toBe(404);
+  });
+
+  // ─── Self-service /vendors/me (VENDOR_OWNER) ───
+
+  it('GET /vendors/me → 200, returns the caller-owned vendor (resolved by ownerId, not :id)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/vendors/me')
+      .set('X-Tenant-Slug', tenantSlug)
+      .set('Authorization', `Bearer ${vendorOwnerToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.id).toBe(ownedVendorId);
+    expect(res.body.data.ownerId).toBeTruthy();
+  });
+
+  it('PATCH /vendors/me → 200, updates the caller-owned vendor', async () => {
+    const res = await request(app.getHttpServer())
+      .patch('/api/v1/vendors/me')
+      .set('X-Tenant-Slug', tenantSlug)
+      .set('Authorization', `Bearer ${vendorOwnerToken}`)
+      .send({ nameEn: 'Owned Vendor Renamed', isHalal: true });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.id).toBe(ownedVendorId);
+    expect(res.body.data.nameEn).toBe('Owned Vendor Renamed');
+    expect(res.body.data.isHalal).toBe(true);
+  });
+
+  it('GET /vendors/me/hours → 200, returns default-branch working hours', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/vendors/me/hours')
+      .set('X-Tenant-Slug', tenantSlug)
+      .set('Authorization', `Bearer ${vendorOwnerToken}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(2);
+    expect(res.body.data[0]).toMatchObject({
+      day: expect.any(String),
+      openTime: expect.any(String),
+      closeTime: expect.any(String),
+    });
+  });
+
+  it('PUT /vendors/me/hours → 200, replaces default-branch hours', async () => {
+    const res = await request(app.getHttpServer())
+      .put('/api/v1/vendors/me/hours')
+      .set('X-Tenant-Slug', tenantSlug)
+      .set('Authorization', `Bearer ${vendorOwnerToken}`)
+      .send([
+        { day: 'FRIDAY', openTime: '12:00', closeTime: '20:00' },
+        { day: 'SATURDAY', openTime: '12:00', closeTime: '20:00' },
+      ]);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data).toHaveLength(2);
+    const days = res.body.data.map((h: { day: string }) => h.day);
+    expect(days).toContain('FRIDAY');
+    expect(days).toContain('SATURDAY');
+  });
+
+  it('GET /vendors/me with a non-VENDOR_OWNER role → 403 (proves it is not the :id route)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/vendors/me')
+      .set('X-Tenant-Slug', tenantSlug)
+      .set('Authorization', `Bearer ${accessToken}`); // TENANT_ADMIN token
+
+    expect(res.status).toBe(403);
   });
 });

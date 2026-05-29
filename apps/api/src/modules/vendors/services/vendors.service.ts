@@ -59,6 +59,16 @@ export class VendorsService {
     return this.toDto(vendor);
   }
 
+  /** Resolve the vendor owned by the authenticated user (self-service /vendors/me). */
+  async findByOwner(ownerId: string): Promise<VendorResponseDto> {
+    const vendor = await this.prisma.vendor.findFirst({
+      where: { ownerId, tenantId: this.requireTenant(), deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!vendor) throw new NotFoundException('No vendor found for the current user');
+    return this.toDto(vendor);
+  }
+
   async list(query: VendorListQueryDto): Promise<{ data: VendorResponseDto[]; total: number }> {
     const tenantId = this.requireTenant();
     const page = query.page ?? 1;

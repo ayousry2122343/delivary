@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ordersApi, type VendorOrder } from '../../api/orders.api';
-import { CheckIcon, XMarkIcon, ClockIcon } from '@heroicons/react/24/outline';
+import { CheckIcon, XMarkIcon, ClockIcon, FireIcon } from '@heroicons/react/24/outline';
 
 const STATUS_COLORS: Record<string, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
@@ -9,9 +9,12 @@ const STATUS_COLORS: Record<string, string> = {
   PREPARING: 'bg-purple-100 text-purple-800',
   READY: 'bg-green-100 text-green-800',
   PICKED_UP: 'bg-indigo-100 text-indigo-800',
+  ON_THE_WAY: 'bg-indigo-100 text-indigo-800',
   DELIVERED: 'bg-gray-100 text-gray-600',
   CANCELLED: 'bg-red-100 text-red-800',
 };
+
+const ACTIVE_STATUSES = ['PENDING', 'ACCEPTED', 'PREPARING', 'READY'];
 
 export default function OrdersPage() {
   const { t } = useTranslation();
@@ -21,18 +24,22 @@ export default function OrdersPage() {
 
   const fetchOrders = () => {
     setLoading(true);
-    const status = filter === 'active' ? 'PENDING,ACCEPTED,PREPARING,READY' : undefined;
+    // The API status filter accepts a single OrderStatus; the "active" view spans
+    // several statuses, so we fetch all and filter client-side.
     ordersApi
-      .list({ status, limit: 50 })
-      .then((res) => setOrders(res.data.data))
+      .list({ limit: 50 })
+      .then((res) => setOrders(res.orders))
       .catch(() => {})
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { fetchOrders(); }, [filter]);
+  useEffect(() => { fetchOrders(); }, []);
+
+  const visible =
+    filter === 'active' ? orders.filter((o) => ACTIVE_STATUSES.includes(o.status)) : orders;
 
   const handleAccept = async (id: string) => {
-    await ordersApi.accept(id, 20);
+    await ordersApi.accept(id);
     fetchOrders();
   };
 
@@ -42,6 +49,11 @@ export default function OrdersPage() {
       await ordersApi.reject(id, reason);
       fetchOrders();
     }
+  };
+
+  const handlePreparing = async (id: string) => {
+    await ordersApi.startPreparing(id);
+    fetchOrders();
   };
 
   const handleReady = async (id: string) => {
@@ -73,11 +85,11 @@ export default function OrdersPage() {
             <div key={i} className="bg-white rounded-xl h-28 animate-pulse" />
           ))}
         </div>
-      ) : orders.length === 0 ? (
+      ) : visible.length === 0 ? (
         <div className="text-center py-12 text-gray-400">{t('orders.noOrders')}</div>
       ) : (
         <div className="space-y-3">
-          {orders.map((order) => (
+          {visible.map((order) => (
             <div key={order.id} className="bg-white rounded-xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <div>
@@ -91,8 +103,8 @@ export default function OrdersPage() {
                 </span>
               </div>
 
-              <p className="text-sm text-gray-600 mb-1">{order.customerName} — {order.items.length} {t('orders.items')}</p>
-              <p className="text-sm font-medium text-gray-900">${order.total.toFixed(2)}</p>
+              <p className="text-sm text-gray-600 mb-1">{order.items.length} {t('orders.items')}</p>
+              <p className="text-sm font-medium text-gray-900">{order.total.toFixed(2)}</p>
 
               {order.status === 'PENDING' && (
                 <div className="flex gap-2 mt-3">
@@ -105,7 +117,15 @@ export default function OrdersPage() {
                 </div>
               )}
 
-              {(order.status === 'ACCEPTED' || order.status === 'PREPARING') && (
+              {order.status === 'ACCEPTED' && (
+                <div className="flex gap-2 mt-3">
+                  <button onClick={() => handlePreparing(order.id)} className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700">
+                    <FireIcon className="w-4 h-4" /> {t('orders.startPreparing')}
+                  </button>
+                </div>
+              )}
+
+              {order.status === 'PREPARING' && (
                 <div className="flex gap-2 mt-3">
                   <button onClick={() => handleReady(order.id)} className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700">
                     <ClockIcon className="w-4 h-4" /> {t('orders.markReady')}

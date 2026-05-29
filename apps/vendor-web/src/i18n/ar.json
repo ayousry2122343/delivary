@@ -32,8 +32,9 @@
     "todayRevenue": "إيرادات اليوم",
     "pendingOrders": "طلبات معلقة",
     "avgRating": "متوسط التقييم",
-    "avgPrepTime": "متوسط وقت التحضير",
-    "acceptanceRate": "معدل القبول"
+    "avgDelivery": "متوسط التوصيل",
+    "activeCustomers": "العملاء النشطون",
+    "topProducts": "المنتجات الأكثر مبيعاً"
   },
   "orders": {
     "title": "الطلبات",
@@ -43,6 +44,7 @@
     "items": "عناصر",
     "accept": "قبول",
     "reject": "رفض",
+    "startPreparing": "بدء التحضير",
     "markReady": "جاهز للاستلام",
     "rejectReason": "سبب الرفض:",
     "pending": "قيد الانتظار",
@@ -64,14 +66,25 @@
   },
   "settings": {
     "title": "الإعدادات",
-    "storeStatus": "حالة المتجر",
-    "currentlyOpen": "متجرك مفتوح حالياً ويستقبل الطلبات",
-    "currentlyClosed": "متجرك مغلق حالياً",
-    "deliverySettings": "إعدادات التوصيل",
-    "minOrder": "الحد الأدنى للطلب",
-    "deliveryFee": "رسوم التوصيل",
-    "avgDeliveryTime": "متوسط وقت التوصيل (دقيقة)",
+    "profile": "ملف المتجر",
+    "name": "اسم المتجر",
+    "nameAr": "اسم المتجر (بالعربية)",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "description": "الوصف",
+    "businessHours": "ساعات العمل",
+    "open": "مفتوح",
+    "closed": "مغلق",
     "language": "اللغة",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "days": {
+      "SUNDAY": "الأحد",
+      "MONDAY": "الإثنين",
+      "TUESDAY": "الثلاثاء",
+      "WEDNESDAY": "الأربعاء",
+      "THURSDAY": "الخميس",
+      "FRIDAY": "الجمعة",
+      "SATURDAY": "السبت"
+    }
   }
 }

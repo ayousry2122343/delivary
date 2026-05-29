@@ -1,35 +1,43 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../contexts/auth-context';
 import { menuApi, type Category, type Product } from '../../api/menu.api';
 import { PlusIcon, PencilIcon, TrashIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 
 export default function MenuPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const vendorId = user?.vendorId ?? '';
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [showAddProduct, setShowAddProduct] = useState(false);
-  const [newProduct, setNewProduct] = useState({ name: '', price: '', categoryId: '' });
+  const [newProduct, setNewProduct] = useState({ name: '', price: '' });
 
   useEffect(() => {
-    menuApi.getCategories().then((res) => {
-      setCategories(res.data.data);
-      if (res.data.data.length > 0) setSelectedCategory(res.data.data[0].id);
-    }).finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    if (selectedCategory) {
-      menuApi.getProducts({ categoryId: selectedCategory }).then((res) => setProducts(res.data.data));
+    if (!vendorId) {
+      setLoading(false);
+      return;
     }
-  }, [selectedCategory]);
+    menuApi
+      .getCategories(vendorId)
+      .then((cats) => {
+        setCategories(cats);
+        if (cats.length > 0) setSelectedCategory(cats[0].id);
+      })
+      .finally(() => setLoading(false));
+  }, [vendorId]);
+
+  useEffect(() => {
+    if (vendorId && selectedCategory) {
+      menuApi.getProducts(vendorId, { categoryId: selectedCategory }).then(setProducts);
+    }
+  }, [vendorId, selectedCategory]);
 
   const handleToggleAvailability = async (product: Product) => {
-    await menuApi.toggleAvailability(product.id, !product.isAvailable);
-    setProducts((prev) =>
-      prev.map((p) => (p.id === product.id ? { ...p, isAvailable: !p.isAvailable } : p)),
-    );
+    const updated = await menuApi.toggleAvailability(product.id, !product.isAvailable);
+    setProducts((prev) => prev.map((p) => (p.id === product.id ? updated : p)));
   };
 
   const handleDeleteProduct = async (id: string) => {
@@ -41,22 +49,23 @@ export default function MenuPage() {
 
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCategory) return;
-    const { data } = await menuApi.createProduct({
+    if (!selectedCategory || !vendorId) return;
+    const product = await menuApi.createProduct(vendorId, {
       name: newProduct.name,
       price: parseFloat(newProduct.price),
       categoryId: selectedCategory,
     });
-    setProducts((prev) => [...prev, data.data]);
-    setNewProduct({ name: '', price: '', categoryId: '' });
+    setProducts((prev) => [...prev, product]);
+    setNewProduct({ name: '', price: '' });
     setShowAddProduct(false);
   };
 
   const handleAddCategory = async () => {
+    if (!vendorId) return;
     const name = prompt(t('menu.categoryName'));
     if (name) {
-      const { data } = await menuApi.createCategory({ name });
-      setCategories((prev) => [...prev, data.data]);
+      const category = await menuApi.createCategory(vendorId, { name });
+      setCategories((prev) => [...prev, category]);
     }
   };
 
@@ -133,7 +142,7 @@ export default function MenuPage() {
               <div>
                 <p className="font-medium text-gray-900">{product.name}</p>
                 {product.description && <p className="text-sm text-gray-500">{product.description}</p>}
-                <p className="text-sm font-semibold text-emerald-600 mt-1">${product.price.toFixed(2)}</p>
+                <p className="text-sm font-semibold text-emerald-600 mt-1">{product.price.toFixed(2)}</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => handleToggleAvailability(product)} className="p-2 rounded-lg hover:bg-gray-100" title={product.isAvailable ? t('menu.markUnavailable') : t('menu.markAvailable')}>

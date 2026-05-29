@@ -138,6 +138,39 @@ export class BranchesService {
     }));
   }
 
+  /**
+   * Resolve a vendor's default branch (falls back to any branch, default first).
+   * Used by the self-service /vendors/me/hours routes where the caller has no branchId.
+   */
+  private async resolveDefaultBranch(vendorId: string, tenantId: string): Promise<BranchWithHours> {
+    const branch = await this.prisma.vendorBranch.findFirst({
+      where: { vendorId, tenantId, deletedAt: null },
+      include: { workingHours: true },
+      orderBy: { isDefault: 'desc' },
+    });
+    if (!branch) throw new NotFoundException(`Vendor ${vendorId} has no branch`);
+    return branch as BranchWithHours;
+  }
+
+  async getDefaultBranchHours(vendorId: string): Promise<WorkingHoursResponseDto[]> {
+    const branch = await this.resolveDefaultBranch(vendorId, this.requireTenant());
+    return branch.workingHours.map((wh) => ({
+      id: wh.id,
+      day: wh.day,
+      openTime: wh.openTime,
+      closeTime: wh.closeTime,
+      isClosed: wh.isClosed,
+    }));
+  }
+
+  async setDefaultBranchHours(
+    vendorId: string,
+    hours: { day: string; openTime: string; closeTime: string; isClosed?: boolean }[],
+  ): Promise<WorkingHoursResponseDto[]> {
+    const branch = await this.resolveDefaultBranch(vendorId, this.requireTenant());
+    return this.setWorkingHours(vendorId, branch.id, hours);
+  }
+
   async softDelete(vendorId: string, branchId: string): Promise<void> {
     const tenantId = this.requireTenant();
     const existing = await this.prisma.vendorBranch.findFirst({
