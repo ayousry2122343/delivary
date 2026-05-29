@@ -12,37 +12,64 @@ import router from './router';
 import { i18n, setLocale } from './i18n';
 import './style.css';
 
+// ── Cairo Carbon ──────────────────────────────────────────────────────────
+// Sleek monochrome operational shell; brand orange #FF5E1F is the ONE action.
+// Values inlined from packages/design-tokens (brand ramp + adminSurfaces) since
+// design-tokens is not a dependency of admin-web. Surface ramp anchors match the
+// spec: light canvas #F7F8FA / card #FFFFFF / border #E4E7EC; dark canvas #0E1115
+// / surface #171B21 / surface-2 #21262E. Aura picks the per-scheme indices.
+const carbonSurface = {
+  0: '#FFFFFF',
+  50: '#F7F8FA',
+  100: '#EEF0F3',
+  200: '#E4E7EC',
+  300: '#CBD2DB',
+  400: '#9AA5B3',
+  500: '#6B7685',
+  600: '#5A6573',
+  700: '#2A2F38',
+  800: '#21262E',
+  900: '#171B21',
+  950: '#0E1115',
+};
+
+const brandRamp = {
+  50: '#FFF4ED',
+  100: '#FFE6D5',
+  200: '#FFC8AA',
+  300: '#FFA174',
+  400: '#FF7A3C',
+  500: '#FF5E1F',
+  600: '#F04205',
+  700: '#C73206',
+  800: '#9D290D',
+  900: '#7E250F',
+  950: '#5E1C0C',
+};
+
 const DelivaryPreset = definePreset(Aura, {
   semantic: {
-    primary: {
-      50: '{orange.50}',
-      100: '{orange.100}',
-      200: '{orange.200}',
-      300: '{orange.300}',
-      400: '{orange.400}',
-      500: '{orange.500}',
-      600: '{orange.600}',
-      700: '{orange.700}',
-      800: '{orange.800}',
-      900: '{orange.900}',
-      950: '{orange.950}',
+    primary: brandRamp,
+    // Focus reads as "the one action" — brand-400 in both themes.
+    focusRing: {
+      width: '2px',
+      style: 'solid',
+      color: '{primary.400}',
+      offset: '2px',
     },
     colorScheme: {
       light: {
-        surface: {
-          0: '#ffffff',
-          50: '{slate.50}',
-          100: '{slate.100}',
-          200: '{slate.200}',
-          300: '{slate.300}',
-          400: '{slate.400}',
-          500: '{slate.500}',
-          600: '{slate.600}',
-          700: '{slate.700}',
-          800: '{slate.800}',
-          900: '{slate.900}',
-          950: '{slate.950}',
+        surface: carbonSurface,
+      },
+      dark: {
+        // brand-400 as the dark primary so the orange doesn't vibrate on carbon.
+        primary: {
+          color: '{primary.400}',
+          contrastColor: '#0E1115',
+          hoverColor: '{primary.300}',
+          activeColor: '{primary.500}',
         },
+        surface: carbonSurface,
       },
     },
   },

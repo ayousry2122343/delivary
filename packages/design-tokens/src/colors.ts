@@ -69,3 +69,31 @@ export const customerSurfaces = {
 } as const;
 
 export type CustomerSurfaces = typeof customerSurfaces;
+
+/**
+ * Cairo Carbon semantic surfaces (admin-web + vendor-web).
+ * Sleek monochrome operational shell; orange is the one action color.
+ * Light is the default; dark is applied via the `.dark-mode` selector.
+ */
+export const adminSurfaces = {
+  light: {
+    canvas: '#F7F8FA',
+    surface: '#FFFFFF',
+    surfaceSunken: '#EEF0F3',
+    ink: '#10141A',
+    inkSoft: '#5A6573',
+    line: '#E4E7EC',
+  },
+  dark: {
+    canvas: '#0E1115',
+    surface: '#171B21',
+    surface2: '#21262E',
+    ink: '#EDF0F4',
+    inkSoft: '#9AA5B3',
+    line: '#2A2F38',
+  },
+  /** Focus ring (both themes) — brand-400, so focus reads as "the one action". */
+  focusRing: '#FF7A3C',
+} as const;
+
+export type AdminSurfaces = typeof adminSurfaces;
