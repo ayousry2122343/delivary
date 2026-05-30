@@ -4,6 +4,7 @@ import api from './client';
 export interface DashboardKPIs {
   orderCount: number;
   revenue: number;
+  currency: string;
   avgDeliveryMinutes: number | null;
   avgRating: number | null;
   activeDrivers: number;

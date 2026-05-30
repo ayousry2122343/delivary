@@ -37,7 +37,7 @@ const stats = computed(() => {
     },
     {
       label: t('dashboard.revenueToday'),
-      value: `${(kpis.value.revenue ?? 0).toFixed(0)} SAR`,
+      value: `${(kpis.value.revenue ?? 0).toFixed(0)} ${kpis.value.currency}`,
       icon: 'pi pi-wallet',
       bg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
       shadow: 'rgba(16, 185, 129, 0.3)',
@@ -51,7 +51,7 @@ const stats = computed(() => {
     },
     {
       label: t('dashboard.avgOrderValue'),
-      value: `${(kpis.value.orderCount ? kpis.value.revenue / kpis.value.orderCount : 0).toFixed(0)} SAR`,
+      value: `${(kpis.value.orderCount ? kpis.value.revenue / kpis.value.orderCount : 0).toFixed(0)} ${kpis.value.currency}`,
       icon: 'pi pi-chart-line',
       bg: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
       shadow: 'rgba(139, 92, 246, 0.3)',
@@ -180,7 +180,7 @@ onMounted(async () => {
               <template #body="{ data }"><span class="num">{{ data.totalOrders }}</span></template>
             </Column>
             <Column field="totalRevenue" :header="t('dashboard.revenue')">
-              <template #body="{ data }"><span class="num">{{ data.totalRevenue.toFixed(0) }} SAR</span></template>
+              <template #body="{ data }"><span class="num">{{ data.totalRevenue.toFixed(0) }} {{ kpis?.currency }}</span></template>
             </Column>
           </DataTable>
         </template>

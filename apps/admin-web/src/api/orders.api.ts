@@ -61,6 +61,7 @@ export interface Order {
   deliveryFee: number;
   discount: number;
   total: number;
+  currency: string;
   paymentMethod: PaymentMethod;
   specialNotes: string | null;
   isExpress: boolean;

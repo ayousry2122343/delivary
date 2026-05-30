@@ -54,8 +54,8 @@ function viewOrder(id: string) {
   router.push(`/orders/${id}`);
 }
 
-function formatCurrency(amount: number) {
-  return `${amount.toFixed(2)} SAR`;
+function formatCurrency(amount: number, currency = 'EGP') {
+  return `${amount.toFixed(2)} ${currency}`;
 }
 
 function formatDate(iso: string) {
@@ -110,7 +110,7 @@ onMounted(loadOrders);
         <template #body="{ data }"><StatusBadge :status="data.status" /></template>
       </Column>
       <Column field="total" :header="t('orders.total')" style="min-width: 110px">
-        <template #body="{ data }"><span class="order-total num">{{ formatCurrency(data.total) }}</span></template>
+        <template #body="{ data }"><span class="order-total num">{{ formatCurrency(data.total, data.currency) }}</span></template>
       </Column>
       <Column field="paymentMethod" :header="t('orders.payment')" style="min-width: 100px" />
       <Column field="createdAt" :header="t('orders.date')" style="min-width: 160px">

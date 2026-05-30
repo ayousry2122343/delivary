@@ -76,7 +76,7 @@ async function handleCancel() {
 }
 
 function formatCurrency(amount: number) {
-  return `${amount.toFixed(2)} SAR`;
+  return `${amount.toFixed(2)} ${order.value?.currency ?? 'EGP'}`;
 }
 
 function formatDate(iso: string) {
