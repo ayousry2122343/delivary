@@ -96,14 +96,25 @@ export class DriverProfileResponseDto {
   onboardedAt!: string | null;
   createdAt!: string;
   updatedAt!: string;
+  user?: DriverUserSummary;
   vehicles?: VehicleResponseSummary[];
   documents?: DocumentResponseSummary[];
+}
+
+class DriverUserSummary {
+  fullName!: string | null;
+  phone!: string | null;
+  email!: string | null;
 }
 
 class VehicleResponseSummary {
   id!: string;
   type!: string;
   plateNumber!: string;
+  brand!: string | null;
+  model!: string | null;
+  color!: string | null;
+  year!: number | null;
   isActive!: boolean;
 }
 
@@ -111,4 +122,9 @@ class DocumentResponseSummary {
   id!: string;
   type!: string;
   status!: string;
+  fileUrl!: string;
+  reviewedBy!: string | null;
+  reviewNote!: string | null;
+  expiresAt!: string | null;
+  createdAt!: string;
 }

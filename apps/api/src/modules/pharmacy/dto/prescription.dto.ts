@@ -129,4 +129,6 @@ export class PrescriptionResponseDto {
   images!: PrescriptionImageResponseDto[];
   createdAt!: string;
   updatedAt!: string;
+  customer?: { fullName: string | null; phone: string | null };
+  vendor?: { nameEn: string; nameAr: string };
 }

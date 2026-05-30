@@ -53,7 +53,13 @@ export class CorporateAccountsService {
     };
 
     const [accounts, total] = await Promise.all([
-      this.prisma.corporateAccount.findMany({ where, skip, take: limit, orderBy: { createdAt: 'desc' } }),
+      this.prisma.corporateAccount.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: { _count: { select: { members: true, orderTags: true } } },
+      }),
       this.prisma.corporateAccount.count({ where }),
     ]);
 
@@ -130,6 +136,12 @@ export class CorporateAccountsService {
       currency: account.currency,
       createdAt: account.createdAt.toISOString(),
       updatedAt: account.updatedAt.toISOString(),
+      ...(account._count && {
+        _count: {
+          members: account._count.members,
+          orderTags: account._count.orderTags,
+        },
+      }),
     };
   }
 }

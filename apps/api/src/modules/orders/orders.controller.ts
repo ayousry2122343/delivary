@@ -77,6 +77,13 @@ export class OrdersController {
     return { data: result.data, meta: { total: result.total } };
   }
 
+  @Get('admin/:id')
+  @Roles(UserRole.TENANT_ADMIN, UserRole.PLATFORM_SUPER_ADMIN)
+  @ApiOperation({ summary: 'Get order detail (admin, tenant-scoped)' })
+  async getOrderForAdmin(@Param('id') id: string) {
+    return { data: await this.orders.findByIdForAdmin(id) };
+  }
+
   @Get(':id')
   @Roles(UserRole.CUSTOMER)
   @ApiOperation({ summary: 'Get order detail' })

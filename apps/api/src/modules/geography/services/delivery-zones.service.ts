@@ -129,6 +129,27 @@ export class DeliveryZonesService {
     return this.rowToDto(rows[0]);
   }
 
+  /**
+   * List all delivery zones across every city (admin management view).
+   * Geography (country → city → zone) is platform-global, so there is no
+   * tenant column to filter on; this returns the full set including INACTIVE
+   * zones so admins can see and edit them.
+   */
+  async listAll(): Promise<ZoneResponseDto[]> {
+    const rows = await this.prisma.$queryRawUnsafe<ZoneRow[]>(
+      `SELECT z.id, z."cityId", z.code, z."nameEn", z."nameAr", z.status,
+              z."baseDeliveryFee", z."minOrderValue", z."surgeMultiplier",
+              ST_AsGeoJSON(z.polygon) AS polygon_geojson,
+              z."createdAt",
+              c.code AS "cityCode", co.code AS "countryCode"
+       FROM delivery_zones z
+       JOIN cities c ON z."cityId" = c.id
+       JOIN countries co ON c."countryId" = co.id
+       ORDER BY co.code ASC, c.code ASC, z.code ASC`,
+    );
+    return rows.map((r) => this.rowToDto(r));
+  }
+
   async listByCity(cityId: string): Promise<ZoneResponseDto[]> {
     const rows = await this.prisma.$queryRawUnsafe<ZoneRow[]>(
       `SELECT z.id, z."cityId", z.code, z."nameEn", z."nameAr", z.status,
