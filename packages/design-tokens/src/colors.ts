@@ -14,6 +14,7 @@ export const colors = {
     700: '#C73206',
     800: '#9D290D',
     900: '#7E250F',
+    950: '#5E1C0C',
   },
   accent: {
     50: '#EFF6FF',
