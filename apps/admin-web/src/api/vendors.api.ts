@@ -18,10 +18,10 @@ export interface Vendor {
   isHalal: boolean;
   contactPhone: string | null;
   contactEmail: string | null;
-  rating: number;
-  totalOrders: number;
+  avgRating: number;
+  totalRatings: number;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
 }
 
 export interface VendorBranch {
@@ -29,12 +29,38 @@ export interface VendorBranch {
   vendorId: string;
   nameEn: string;
   nameAr: string;
-  address: string;
-  lat: number;
-  lng: number;
+  addressEn: string | null;
+  addressAr: string | null;
+  latitude: number;
+  longitude: number;
   phone: string | null;
   status: string;
-  isMain: boolean;
+  isDefault: boolean;
+}
+
+export interface CreateBranchPayload {
+  nameEn: string;
+  nameAr: string;
+  latitude: number;
+  longitude: number;
+  addressEn?: string;
+  addressAr?: string;
+  phone?: string;
+  deliveryZoneId?: string;
+  avgPrepTimeMins?: number;
+  isDefault?: boolean;
+  workingHours?: BranchWorkingHoursInput[];
+}
+
+export type UpdateBranchPayload = Partial<Omit<CreateBranchPayload, 'workingHours'>> & {
+  status?: string;
+};
+
+export interface BranchWorkingHoursInput {
+  day: string;
+  openTime: string;
+  closeTime: string;
+  isClosed?: boolean;
 }
 
 export interface CreateVendorPayload {
@@ -87,10 +113,10 @@ export const vendorsApi = {
   getBranches: (vendorId: string) =>
     api.get<{ data: VendorBranch[] }>(`/api/v1/vendors/${vendorId}/branches`),
 
-  createBranch: (vendorId: string, data: Partial<VendorBranch>) =>
+  createBranch: (vendorId: string, data: CreateBranchPayload) =>
     api.post<{ data: VendorBranch }>(`/api/v1/vendors/${vendorId}/branches`, data),
 
-  updateBranch: (vendorId: string, branchId: string, data: Partial<VendorBranch>) =>
+  updateBranch: (vendorId: string, branchId: string, data: UpdateBranchPayload) =>
     api.patch<{ data: VendorBranch }>(`/api/v1/vendors/${vendorId}/branches/${branchId}`, data),
 
   deleteBranch: (vendorId: string, branchId: string) =>

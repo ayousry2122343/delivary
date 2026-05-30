@@ -41,7 +41,10 @@ export const useOrdersStore = defineStore('orders', () => {
   }
 
   async function cancelOrder(id: string, reason?: string): Promise<Order> {
-    const res = await ordersApi.cancelOrder(id, { reason });
+    // Admin cancel routes through the admin-capable status endpoint
+    // (PATCH /orders/:id/status), which bypasses the state machine for
+    // admins and persists the reason as the cancellation note.
+    const res = await ordersApi.updateStatus(id, { status: 'CANCELLED', note: reason });
     currentOrder.value = res.data.data;
     return res.data.data;
   }

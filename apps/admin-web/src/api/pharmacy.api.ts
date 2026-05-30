@@ -27,15 +27,31 @@ export interface Prescription {
   vendor?: { nameEn: string; nameAr: string };
 }
 
+export interface ControlledSubstanceProduct {
+  productId: string;
+  nameEn: string;
+  nameAr: string;
+  schedule: string;
+  quantity: number;
+}
+
+export interface ControlledSubstancePrescription {
+  prescriptionId: string;
+  status: PrescriptionStatus;
+  patientName: string;
+  verifiedBy: string | null;
+  verifiedAt: string | null;
+}
+
 export interface ControlledSubstanceItem {
   orderId: string;
   orderNumber: string;
-  productName: string;
-  schedule: string;
-  quantity: number;
-  customerName: string | null;
-  vendorName: string;
+  vendorId: string;
+  vendor?: { nameEn: string };
+  status: string;
   createdAt: string;
+  controlledItems: ControlledSubstanceProduct[];
+  prescriptions: ControlledSubstancePrescription[];
 }
 
 export interface PrescriptionListQuery {

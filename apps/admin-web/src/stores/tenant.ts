@@ -1,6 +1,11 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { tenantsApi, type Tenant, type TenantMe } from '@/api/tenants.api';
+import {
+  tenantsApi,
+  type Tenant,
+  type TenantMe,
+  type UpdateTenantMePayload,
+} from '@/api/tenants.api';
 
 export const useTenantStore = defineStore('tenant', () => {
   const currentTenant = ref<TenantMe | null>(null);
@@ -17,7 +22,7 @@ export const useTenantStore = defineStore('tenant', () => {
     }
   }
 
-  async function updateMyTenant(data: Partial<Tenant>) {
+  async function updateMyTenant(data: UpdateTenantMePayload) {
     loading.value = true;
     try {
       await tenantsApi.updateMe(data);
@@ -31,7 +36,7 @@ export const useTenantStore = defineStore('tenant', () => {
     loading.value = true;
     try {
       const res = await tenantsApi.list();
-      tenantsList.value = res.data.data;
+      tenantsList.value = res.data.data.items;
     } finally {
       loading.value = false;
     }

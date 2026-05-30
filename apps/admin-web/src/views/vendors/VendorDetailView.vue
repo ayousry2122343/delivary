@@ -125,12 +125,12 @@ onMounted(async () => {
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('vendors.rating') }}</span>
-                  <span v-if="vendor.rating" class="num">{{ vendor.rating.toFixed(1) }} <i class="pi pi-star-fill" /></span>
+                  <span v-if="vendor.avgRating" class="num">{{ vendor.avgRating.toFixed(1) }} <i class="pi pi-star-fill" /></span>
                   <span v-else class="text-muted">{{ t('vendors.noRating') }}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="detail-label">{{ t('vendors.orders') }}</span>
-                  <span class="num">{{ vendor.totalOrders }}</span>
+                  <span class="detail-label">{{ t('vendors.totalRatings') }}</span>
+                  <span class="num">{{ vendor.totalRatings }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('vendors.contactPhone') }}</span>
@@ -199,9 +199,9 @@ onMounted(async () => {
             <template #content>
               <div class="branch-header">
                 <span class="branch-name font-display">{{ branch.nameEn }}</span>
-                <Tag v-if="branch.isMain" value="Main" severity="info" />
+                <Tag v-if="branch.isDefault" :value="t('vendors.mainBranch')" severity="info" />
               </div>
-              <div class="branch-address">{{ branch.address }}</div>
+              <div class="branch-address">{{ branch.addressEn || branch.addressAr || '—' }}</div>
               <div v-if="branch.phone" class="branch-phone num"><i class="pi pi-phone" /> {{ branch.phone }}</div>
             </template>
           </Card>

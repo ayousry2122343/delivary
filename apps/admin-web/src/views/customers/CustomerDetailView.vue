@@ -135,7 +135,7 @@ onMounted(() => store.fetchCustomer(customerId));
               <StatusBadge :status="data.status" />
             </template>
           </Column>
-          <Column field="totalAmount" :header="t('orders.total')" style="min-width: 100px">
+          <Column field="total" :header="t('orders.total')" style="min-width: 100px">
             <template #body="{ data }"><span class="num">{{ Number(data.total).toFixed(2) }}</span></template>
           </Column>
           <Column field="createdAt" :header="t('orders.date')" style="min-width: 120px">

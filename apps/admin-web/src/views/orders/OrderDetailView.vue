@@ -133,7 +133,12 @@ onMounted(() => store.fetchOrder(orderId));
           <template #title><span class="font-display">{{ t('orders.items') }}</span></template>
           <template #content>
             <DataTable :value="order.items" stripedRows>
-              <Column field="productNameEn" :header="t('orders.product')" />
+              <Column field="nameEn" :header="t('orders.product')">
+                <template #body="{ data }">
+                  <div class="cell-primary">{{ data.nameEn }}</div>
+                  <div v-if="data.nameAr" class="cell-secondary">{{ data.nameAr }}</div>
+                </template>
+              </Column>
               <Column field="quantity" :header="t('orders.qty')" style="width: 80px" />
               <Column field="unitPrice" :header="t('orders.unitPrice')">
                 <template #body="{ data }"><span class="num">{{ formatCurrency(data.unitPrice) }}</span></template>
@@ -156,21 +161,21 @@ onMounted(() => store.fetchOrder(orderId));
           <Card class="people-card">
             <template #title><span class="font-display">{{ t('orders.customer') }}</span></template>
             <template #content>
-              <div class="person-name">{{ order.customerName || '—' }}</div>
-              <div class="person-detail num">{{ order.customerPhone }}</div>
+              <div class="person-name">{{ order.customer?.fullName || '—' }}</div>
+              <div class="person-detail num">{{ order.customer?.phone }}</div>
             </template>
           </Card>
           <Card class="people-card">
             <template #title><span class="font-display">{{ t('orders.vendor') }}</span></template>
             <template #content>
-              <div class="person-name">{{ order.vendorNameEn }}</div>
-              <div class="person-detail">{{ order.vendorNameAr }}</div>
+              <div class="person-name">{{ order.vendor?.nameEn || '—' }}</div>
+              <div class="person-detail">{{ order.vendor?.nameAr }}</div>
             </template>
           </Card>
           <Card class="people-card">
             <template #title><span class="font-display">{{ t('orders.driver') }}</span></template>
             <template #content>
-              <div v-if="order.driverName" class="person-name">{{ order.driverName }}</div>
+              <div v-if="order.driver?.fullName" class="person-name">{{ order.driver.fullName }}</div>
               <div v-else class="person-detail">{{ t('orders.noDriver') }}</div>
             </template>
           </Card>
@@ -185,7 +190,7 @@ onMounted(() => store.fetchOrder(orderId));
             <Timeline :value="order.statusHistory" class="order-timeline">
               <template #content="{ item }">
                 <div class="timeline-entry">
-                  <StatusBadge :status="item.status" />
+                  <StatusBadge :status="item.toStatus" />
                   <div class="timeline-date num">{{ formatDate(item.createdAt) }}</div>
                   <div v-if="item.note" class="timeline-note">{{ item.note }}</div>
                 </div>
@@ -221,6 +226,8 @@ onMounted(() => store.fetchOrder(orderId));
 .total-row.grand-total { font-weight: 700; font-size: 1rem; border-top: 1px solid var(--surface-border); padding-top: 0.5rem; margin-top: 0.25rem; }
 .people-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 @media (max-width: 768px) { .people-row { grid-template-columns: 1fr; } }
+.cell-primary { font-weight: 500; color: var(--text-color); }
+.cell-secondary { font-size: 0.8rem; color: var(--text-color-2); margin-top: 0.15rem; }
 .person-name { font-weight: 600; color: var(--text-color); }
 .person-detail { font-size: 0.85rem; color: var(--text-color-2); margin-top: 0.25rem; }
 .order-timeline :deep(.p-timeline-event-content) { padding-bottom: 1.25rem; }

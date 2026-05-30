@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
@@ -71,6 +71,36 @@ function formatDate(iso: string) {
   });
 }
 
+interface ControlledRow {
+  key: string;
+  orderId: string;
+  orderNumber: string;
+  productName: string;
+  schedule: string;
+  quantity: number;
+  customerName: string | null;
+  vendorName: string;
+  createdAt: string;
+}
+
+// The controlled-report API returns one object per order, each with a
+// controlledItems[] array. Flatten to one table row per controlled product.
+const controlledRows = computed<ControlledRow[]>(() =>
+  store.controlledItems.flatMap((order) =>
+    order.controlledItems.map((item, idx) => ({
+      key: `${order.orderId}:${item.productId}:${idx}`,
+      orderId: order.orderId,
+      orderNumber: order.orderNumber,
+      productName: item.nameEn,
+      schedule: item.schedule,
+      quantity: item.quantity,
+      customerName: order.prescriptions[0]?.patientName ?? null,
+      vendorName: order.vendor?.nameEn ?? '—',
+      createdAt: order.createdAt,
+    })),
+  ),
+);
+
 watch(rxStatusFilter, () => { rxPagination.page.value = 1; loadPrescriptions(); });
 watch([ctrlStartDate, ctrlEndDate], () => { ctrlPagination.page.value = 1; loadControlled(); });
 
@@ -138,7 +168,7 @@ onMounted(() => {
             </div>
           </div>
 
-          <DataTable :value="store.controlledItems" :loading="store.loading" :lazy="true" :paginator="true" :rows="ctrlPagination.limit.value" :totalRecords="ctrlPagination.total.value" :first="ctrlPagination.first.value" @page="onCtrlPage" :rowsPerPageOptions="[10, 20, 50]" stripedRows>
+          <DataTable :value="controlledRows" dataKey="key" :loading="store.loading" :lazy="true" :paginator="true" :rows="ctrlPagination.limit.value" :totalRecords="ctrlPagination.total.value" :first="ctrlPagination.first.value" @page="onCtrlPage" :rowsPerPageOptions="[10, 20, 50]" stripedRows>
             <Column field="orderNumber" :header="t('pharmacy.orderNumber')" style="min-width: 110px">
               <template #body="{ data }"><span class="mono-text num">{{ data.orderNumber }}</span></template>
             </Column>

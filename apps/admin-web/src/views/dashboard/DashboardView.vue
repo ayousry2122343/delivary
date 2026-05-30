@@ -30,28 +30,28 @@ const stats = computed(() => {
   return [
     {
       label: t('dashboard.ordersToday'),
-      value: kpis.value.ordersToday,
+      value: kpis.value.orderCount,
       icon: 'pi pi-shopping-cart',
       bg: 'linear-gradient(135deg, #FF5E1F 0%, #F04205 100%)',
       shadow: 'rgba(255, 94, 31, 0.3)',
     },
     {
       label: t('dashboard.revenueToday'),
-      value: `${kpis.value.revenueToday.toFixed(0)} SAR`,
+      value: `${(kpis.value.revenue ?? 0).toFixed(0)} SAR`,
       icon: 'pi pi-wallet',
       bg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
       shadow: 'rgba(16, 185, 129, 0.3)',
     },
     {
       label: t('dashboard.totalCustomers'),
-      value: kpis.value.totalCustomers,
+      value: kpis.value.activeCustomers,
       icon: 'pi pi-users',
       bg: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
       shadow: 'rgba(59, 130, 246, 0.3)',
     },
     {
       label: t('dashboard.avgOrderValue'),
-      value: `${kpis.value.averageOrderValue.toFixed(0)} SAR`,
+      value: `${(kpis.value.orderCount ? kpis.value.revenue / kpis.value.orderCount : 0).toFixed(0)} SAR`,
       icon: 'pi pi-chart-line',
       bg: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
       shadow: 'rgba(139, 92, 246, 0.3)',
@@ -63,7 +63,7 @@ const ordersChartData = computed(() => ({
   labels: ordersTrend.value.map(p => new Date(p.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })),
   datasets: [{
     label: t('dashboard.orders'),
-    data: ordersTrend.value.map(p => p.value),
+    data: ordersTrend.value.map(p => p.orderCount),
     fill: true,
     borderColor: '#FF5E1F',
     backgroundColor: 'rgba(255, 94, 31, 0.08)',
@@ -75,7 +75,7 @@ const revenueChartData = computed(() => ({
   labels: revenueTrend.value.map(p => new Date(p.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })),
   datasets: [{
     label: t('dashboard.revenue'),
-    data: revenueTrend.value.map(p => p.value),
+    data: revenueTrend.value.map(p => p.revenue),
     fill: true,
     borderColor: '#10b981',
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
@@ -93,13 +93,20 @@ const chartOptions = {
   },
 };
 
+function periodToRange(period: string) {
+  const days = period === '90d' ? 90 : period === '30d' ? 30 : 7;
+  const to = new Date();
+  const from = new Date(to.getTime() - days * 86_400_000);
+  return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
+}
+
 async function loadTrends() {
-  const [orders, revenue] = await Promise.all([
-    analyticsApi.getTimeSeries({ metric: 'orders', period: trendPeriod.value }),
-    analyticsApi.getTimeSeries({ metric: 'revenue', period: trendPeriod.value }),
-  ]);
-  ordersTrend.value = orders.data.data;
-  revenueTrend.value = revenue.data.data;
+  // Backend time-series accepts from/to (NOT metric/period) and returns one row per day
+  // carrying BOTH orderCount and revenue — a single call feeds both charts.
+  const { from, to } = periodToRange(trendPeriod.value);
+  const res = await analyticsApi.getTimeSeries({ from, to });
+  ordersTrend.value = res.data.data;
+  revenueTrend.value = res.data.data;
 }
 
 onMounted(async () => {

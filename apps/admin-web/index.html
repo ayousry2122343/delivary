@@ -5,6 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0E1115" />
+    <!-- No-FOUC: apply the saved Carbon theme to <html> before first paint so
+         the dark shell never flashes light on reload. Mirrors src/composables/useTheme.ts. -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('delivary-theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+          }
+        } catch (e) {
+          /* localStorage blocked — default to light */
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

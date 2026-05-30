@@ -48,7 +48,7 @@ const priorityOptions: { label: string; value: TicketPriority }[] = [
 ];
 
 const canEscalate = computed(() => ticket.value?.status === 'OPEN' || ticket.value?.status === 'IN_PROGRESS');
-const canResolve = computed(() => ticket.value?.status !== 'RESOLVED' && ticket.value?.status !== 'CLOSED');
+const canResolve = computed(() => ticket.value?.status === 'IN_PROGRESS' || ticket.value?.status === 'ESCALATED');
 const canClose = computed(() => ticket.value?.status === 'RESOLVED');
 
 async function assignTicket() {

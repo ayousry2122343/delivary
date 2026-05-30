@@ -29,7 +29,7 @@ const scheduleDate = ref('');
 
 const canSend = computed(() => campaign.value?.status === 'DRAFT');
 const canSchedule = computed(() => campaign.value?.status === 'DRAFT');
-const canCancel = computed(() => campaign.value?.status === 'SCHEDULED' || campaign.value?.status === 'DRAFT');
+const canCancel = computed(() => campaign.value?.status === 'SCHEDULED');
 
 async function sendNow() {
   confirm.require({

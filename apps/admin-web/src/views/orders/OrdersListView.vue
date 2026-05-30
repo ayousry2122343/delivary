@@ -100,10 +100,12 @@ onMounted(loadOrders);
       <Column field="orderNumber" :header="t('orders.orderNumber')" style="min-width: 120px">
         <template #body="{ data }"><span class="order-number num">{{ data.orderNumber }}</span></template>
       </Column>
-      <Column field="customerName" :header="t('orders.customer')" style="min-width: 150px">
-        <template #body="{ data }"><div class="cell-primary">{{ data.customerName || data.customerPhone }}</div></template>
+      <Column field="customer" :header="t('orders.customer')" style="min-width: 150px">
+        <template #body="{ data }"><div class="cell-primary">{{ data.customer?.fullName || data.customer?.phone || '—' }}</div></template>
       </Column>
-      <Column field="vendorNameEn" :header="t('orders.vendor')" style="min-width: 150px" />
+      <Column field="vendor" :header="t('orders.vendor')" style="min-width: 150px">
+        <template #body="{ data }">{{ data.vendor?.nameEn || '—' }}</template>
+      </Column>
       <Column field="status" :header="t('orders.status')" style="min-width: 140px">
         <template #body="{ data }"><StatusBadge :status="data.status" /></template>
       </Column>

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useTenantStore } from '@/stores/tenant';
+import { useTheme } from '@/composables/useTheme';
 import { setLocale } from '@/i18n';
 import Button from 'primevue/button';
 import Menu from 'primevue/menu';
@@ -14,6 +15,7 @@ const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 const tenantStore = useTenantStore();
+const { isDark, toggle: toggleTheme } = useTheme();
 const sidebarCollapsed = ref(false);
 const mobileSidebarOpen = ref(false);
 const userMenu = ref();
@@ -198,8 +200,18 @@ onMounted(() => {
 
         <div class="topbar-end">
           <span class="topbar-tenant" v-if="tenantStore.currentTenant">
-            {{ tenantStore.currentTenant.tenant.name }}
+            {{ tenantStore.currentTenant?.name }}
           </span>
+          <Button
+            :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'"
+            text
+            rounded
+            severity="secondary"
+            size="small"
+            :aria-label="isDark ? t('common.lightMode') : t('common.darkMode')"
+            v-tooltip.bottom="isDark ? t('common.lightMode') : t('common.darkMode')"
+            @click="toggleTheme"
+          />
           <Button
             :icon="locale === 'ar' ? 'pi pi-globe' : 'pi pi-globe'"
             :label="locale === 'ar' ? 'EN' : 'عر'"
