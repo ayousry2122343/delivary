@@ -11,26 +11,26 @@ import {
 import { CheckCircleIcon as CheckCircleOutlineIcon } from '@heroicons/react/24/outline';
 import { ordersApi, type Order } from '@/api/orders.api';
 
+// Real backend OrderStatus enum (UPPERCASE), in delivery-progress order.
 const STATUS_FLOW = [
-  'created',
-  'vendor_accepted',
-  'preparing',
-  'ready_for_pickup',
-  'picked_up',
-  'in_transit',
-  'delivered',
+  'PENDING',
+  'ACCEPTED',
+  'PREPARING',
+  'READY',
+  'PICKED_UP',
+  'ON_THE_WAY',
+  'DELIVERED',
 ];
 
 function statusIcon(status: string) {
   switch (status) {
-    case 'delivered':
+    case 'DELIVERED':
       return <CheckCircleIcon className="w-5 h-5 text-success" />;
-    case 'cancelled':
-    case 'failed':
-    case 'vendor_rejected':
+    case 'CANCELLED':
+    case 'REFUNDED':
       return <XCircleIcon className="w-5 h-5 text-danger" />;
-    case 'in_transit':
-    case 'picked_up':
+    case 'ON_THE_WAY':
+    case 'PICKED_UP':
       return <TruckIcon className="w-5 h-5 text-brand-500" />;
     default:
       return <ClockIcon className="w-5 h-5 text-ink-soft" />;
@@ -66,7 +66,7 @@ export default function OrderDetailPage() {
   }
 
   const currentStep = STATUS_FLOW.indexOf(order.status);
-  const isCancelled = ['cancelled', 'failed', 'vendor_rejected', 'refunded'].includes(order.status);
+  const isCancelled = ['CANCELLED', 'REFUNDED'].includes(order.status);
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6">
@@ -82,7 +82,13 @@ export default function OrderDetailPage() {
           <h1 className="text-lg font-bold font-display text-ink font-num tabular-nums">
             {t('orders.orderNumber', { number: order.orderNumber })}
           </h1>
-          <p className="text-sm text-ink-soft font-display">{order.vendorName}</p>
+          <p className="text-sm text-ink-soft font-display">
+            {order.vendor
+              ? i18n.language === 'ar'
+                ? order.vendor.nameAr
+                : order.vendor.nameEn
+              : ''}
+          </p>
         </div>
       </div>
 
@@ -153,20 +159,16 @@ export default function OrderDetailPage() {
         </h2>
         <div className="rounded-2xl border border-line bg-surface divide-y divide-line">
           {order.items.map((item) => {
-            const name =
-              i18n.language === 'ar' && item.productNameAr
-                ? item.productNameAr
-                : item.productName;
+            const name = i18n.language === 'ar' ? item.nameAr : item.nameEn;
             return (
               <div key={item.id} className="p-3 flex justify-between">
                 <div>
                   <span className="text-ink">{name}</span>
-                  {item.variantName && (
-                    <span className="text-xs text-ink-soft ms-1">({item.variantName})</span>
-                  )}
                   <span className="text-ink-soft ms-2 font-num tabular-nums">x{item.quantity}</span>
                 </div>
-                <span className="font-medium text-ink font-num tabular-nums">{item.totalPrice} EGP</span>
+                <span className="font-medium text-ink font-num tabular-nums">
+                  {item.totalPrice} {order.currency}
+                </span>
               </div>
             );
           })}
@@ -177,21 +179,21 @@ export default function OrderDetailPage() {
       <div className="rounded-2xl border border-line bg-surface p-4 space-y-2">
         <div className="flex justify-between text-sm text-ink-soft">
           <span>{t('cart.subtotal')}</span>
-          <span className="font-num tabular-nums">{order.subtotal} EGP</span>
+          <span className="font-num tabular-nums">{order.subtotal} {order.currency}</span>
         </div>
         <div className="flex justify-between text-sm text-ink-soft">
           <span>{t('cart.deliveryFee')}</span>
-          <span className="font-num tabular-nums">{order.deliveryFee} EGP</span>
+          <span className="font-num tabular-nums">{order.deliveryFee} {order.currency}</span>
         </div>
         {order.discount > 0 && (
           <div className="flex justify-between text-sm text-success">
             <span>{t('cart.discount')}</span>
-            <span className="font-num tabular-nums">-{order.discount} EGP</span>
+            <span className="font-num tabular-nums">-{order.discount} {order.currency}</span>
           </div>
         )}
         <div className="border-t border-line pt-2 flex justify-between font-bold font-display text-ink">
           <span>{t('cart.total')}</span>
-          <span className="font-num tabular-nums">{order.total} EGP</span>
+          <span className="font-num tabular-nums">{order.total} {order.currency}</span>
         </div>
       </div>
     </div>

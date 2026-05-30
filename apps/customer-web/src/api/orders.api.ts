@@ -1,32 +1,35 @@
 import api from '@/lib/api-client';
 
+// Mirrors the backend OrderResponseDto (apps/api orders.service.ts `toDto`).
+// `status` is the real OrderStatus enum (UPPERCASE); item names are nameEn/nameAr;
+// vendor is included only when the endpoint selects it (list + detail do).
 export interface Order {
   id: string;
   orderNumber: string;
   status: string;
-  type: string;
+  paymentMethod: string;
   subtotal: number;
   deliveryFee: number;
   discount: number;
+  tax: number;
   total: number;
+  currency: string;
   vendorId: string;
-  vendorName: string;
-  vendorLogoUrl: string | null;
-  deliveryAddressId: string | null;
+  vendor?: { nameEn: string; nameAr: string } | null;
   createdAt: string;
-  estimatedDelivery: string | null;
   items: OrderItem[];
 }
 
 export interface OrderItem {
   id: string;
-  productName: string;
-  productNameAr: string | null;
+  productId: string;
+  variantId: string | null;
+  nameEn: string;
+  nameAr: string;
   quantity: number;
   unitPrice: number;
   totalPrice: number;
-  variantName: string | null;
-  modifiers: string[];
+  specialNotes: string | null;
 }
 
 export interface CreateOrderPayload {
@@ -38,7 +41,7 @@ export interface CreateOrderPayload {
 
 export const ordersApi = {
   list: (params?: { page?: number; limit?: number; status?: string }) =>
-    api.get<{ data: Order[]; meta: { total: number } }>('/api/v1/orders/mine', { params }),
+    api.get<{ data: Order[]; meta: { total: number } }>('/api/v1/orders', { params }),
 
   getById: (id: string) =>
     api.get<{ data: Order }>(`/api/v1/orders/${id}`),
@@ -47,5 +50,5 @@ export const ordersApi = {
     api.post<{ data: Order }>('/api/v1/orders', payload),
 
   cancel: (id: string) =>
-    api.patch<{ data: Order }>(`/api/v1/orders/${id}/cancel`),
+    api.post<{ data: Order }>(`/api/v1/orders/${id}/cancel`),
 };

@@ -9,28 +9,27 @@ import {
 import { ordersApi, type Order } from '@/api/orders.api';
 import { useAuth } from '@/contexts/auth-context';
 
+// Real backend OrderStatus enum (UPPERCASE). Active = not-yet-terminal.
 const ACTIVE_STATUSES = [
-  'created',
-  'payment_pending',
-  'vendor_accepted',
-  'preparing',
-  'ready_for_pickup',
-  'picked_up',
-  'in_transit',
+  'PENDING',
+  'PENDING_RX_VERIFICATION',
+  'ACCEPTED',
+  'PREPARING',
+  'READY',
+  'PICKED_UP',
+  'ON_THE_WAY',
 ];
 
 function statusColor(status: string): string {
   switch (status) {
-    case 'delivered':
+    case 'DELIVERED':
       return 'bg-success/10 text-success';
-    case 'cancelled':
-    case 'failed':
-    case 'vendor_rejected':
+    case 'CANCELLED':
       return 'bg-danger/10 text-danger';
-    case 'refunded':
+    case 'REFUNDED':
       return 'bg-warning/10 text-warning';
-    case 'in_transit':
-    case 'picked_up':
+    case 'ON_THE_WAY':
+    case 'PICKED_UP':
       return 'bg-brand-500/10 text-brand-500';
     default:
       return 'bg-warning/10 text-warning';
@@ -38,7 +37,7 @@ function statusColor(status: string): string {
 }
 
 export default function OrdersPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -123,7 +122,13 @@ export default function OrdersPage() {
             >
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h3 className="font-display font-semibold text-ink">{order.vendorName}</h3>
+                  <h3 className="font-display font-semibold text-ink">
+                    {order.vendor
+                      ? i18n.language === 'ar'
+                        ? order.vendor.nameAr
+                        : order.vendor.nameEn
+                      : ''}
+                  </h3>
                   <p className="text-xs text-ink-soft mt-0.5 font-num tabular-nums">
                     {t('orders.orderNumber', { number: order.orderNumber })}
                   </p>
@@ -142,7 +147,7 @@ export default function OrdersPage() {
                   </span>
                 </span>
                 <span className="font-semibold text-ink">
-                  <span className="font-num tabular-nums">{order.total}</span> EGP
+                  <span className="font-num tabular-nums">{order.total}</span> {order.currency}
                 </span>
               </div>
             </Link>

@@ -242,7 +242,11 @@ export class OrdersService {
 
     const order = await this.prisma.order.findFirst({
       where,
-      include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        items: true,
+        statusHistory: { orderBy: { createdAt: 'asc' } },
+        vendor: { select: { nameEn: true, nameAr: true } },
+      },
     });
     if (!order) throw new NotFoundException(`Order ${id} not found`);
     return this.toDto(order);
@@ -307,7 +311,11 @@ export class OrdersService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
+        include: {
+          items: true,
+          statusHistory: { orderBy: { createdAt: 'asc' } },
+          vendor: { select: { nameEn: true, nameAr: true } },
+        },
       }),
       this.prisma.order.count({ where }),
     ]);

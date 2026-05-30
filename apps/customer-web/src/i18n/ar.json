@@ -96,18 +96,16 @@
     "orderNumber": "طلب #{{number}}",
     "placedAt": "في {{time}}",
     "status": {
-      "created": "تم الطلب",
-      "payment_pending": "بانتظار الدفع",
-      "vendor_accepted": "تم القبول",
-      "vendor_rejected": "مرفوض",
-      "preparing": "قيد التحضير",
-      "ready_for_pickup": "جاهز للاستلام",
-      "picked_up": "تم الاستلام",
-      "in_transit": "في الطريق",
-      "delivered": "تم التوصيل",
-      "cancelled": "ملغي",
-      "refunded": "مسترد",
-      "failed": "فشل"
+      "PENDING": "قيد الانتظار",
+      "PENDING_RX_VERIFICATION": "بانتظار الروشتة",
+      "ACCEPTED": "تم القبول",
+      "PREPARING": "قيد التحضير",
+      "READY": "جاهز",
+      "PICKED_UP": "تم الاستلام",
+      "ON_THE_WAY": "في الطريق",
+      "DELIVERED": "تم التوصيل",
+      "CANCELLED": "ملغي",
+      "REFUNDED": "مسترد"
     }
   },
   "profile": {
