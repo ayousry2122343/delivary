@@ -25,6 +25,8 @@ const periodOptions = [
   { label: '90 Days', value: '90d' },
 ];
 
+// Cairo Carbon: monochrome tiles with a single brand accent (matches vendor-web's
+// dashboard). No per-KPI colors — the icon treatment lives in `.stat-icon-wrap`.
 const stats = computed(() => {
   if (!kpis.value) return [];
   return [
@@ -32,29 +34,21 @@ const stats = computed(() => {
       label: t('dashboard.ordersToday'),
       value: kpis.value.orderCount,
       icon: 'pi pi-shopping-cart',
-      bg: 'linear-gradient(135deg, #FF5E1F 0%, #F04205 100%)',
-      shadow: 'rgba(255, 94, 31, 0.3)',
     },
     {
       label: t('dashboard.revenueToday'),
       value: `${(kpis.value.revenue ?? 0).toFixed(0)} ${kpis.value.currency}`,
       icon: 'pi pi-wallet',
-      bg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-      shadow: 'rgba(16, 185, 129, 0.3)',
     },
     {
       label: t('dashboard.totalCustomers'),
       value: kpis.value.activeCustomers,
       icon: 'pi pi-users',
-      bg: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-      shadow: 'rgba(59, 130, 246, 0.3)',
     },
     {
       label: t('dashboard.avgOrderValue'),
       value: `${(kpis.value.orderCount ? kpis.value.revenue / kpis.value.orderCount : 0).toFixed(0)} ${kpis.value.currency}`,
       icon: 'pi pi-chart-line',
-      bg: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
-      shadow: 'rgba(139, 92, 246, 0.3)',
     },
   ];
 });
@@ -77,8 +71,8 @@ const revenueChartData = computed(() => ({
     label: t('dashboard.revenue'),
     data: revenueTrend.value.map(p => p.revenue),
     fill: true,
-    borderColor: '#10b981',
-    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+    borderColor: '#0F6E63',
+    backgroundColor: 'rgba(15, 110, 99, 0.08)',
     tension: 0.4,
   }],
 }));
@@ -140,7 +134,7 @@ onMounted(async () => {
       <!-- KPI tiles -->
       <template v-if="kpis">
         <div v-for="stat in stats" :key="stat.label" class="bento-tile kpi-tile">
-          <div class="stat-icon-wrap" :style="{ background: stat.bg, boxShadow: `0 8px 24px ${stat.shadow}` }">
+          <div class="stat-icon-wrap">
             <i :class="stat.icon" />
           </div>
           <div class="stat-body">
@@ -220,7 +214,7 @@ onMounted(async () => {
   align-items: center;
   gap: 1.25rem;
 }
-.stat-icon-wrap { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem; flex-shrink: 0; }
+.stat-icon-wrap { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255, 94, 31, 0.1); color: #FF5E1F; font-size: 1.25rem; flex-shrink: 0; }
 .stat-body { display: flex; flex-direction: column; }
 .stat-value { font-size: 1.75rem; font-weight: 800; color: var(--text-color); line-height: 1; letter-spacing: -0.03em; }
 .stat-label { font-size: 0.8rem; color: var(--text-color-2); font-weight: 500; margin-top: 0.35rem; }
