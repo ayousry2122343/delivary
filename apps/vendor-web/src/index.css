@@ -1,14 +1,93 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Design tokens — Cairo Carbon (vendor + admin)
+   Sleek monochrome operational shell; orange (#FF5E1F) is the
+   one action color; data sits in bento cards. Surfaces mirror
+   `adminSurfaces` in @delivary/design-tokens; brand ramp is the
+   shared #FF5E1F ramp (same as Saffron). Keep in sync with
+   packages/design-tokens/src/colors.ts.
+   ============================================================ */
 @theme {
-  --color-primary-50: #ecfdf5;
-  --color-primary-100: #d1fae5;
-  --color-primary-200: #a7f3d0;
-  --color-primary-300: #6ee7b7;
-  --color-primary-400: #34d399;
-  --color-primary-500: #10b981;
-  --color-primary-600: #059669;
-  --color-primary-700: #047857;
-  --color-primary-800: #065f46;
-  --color-primary-900: #064e3b;
+  /* brand ramp — single source of truth (#FF5E1F) */
+  --color-brand-50: #FFF4ED;
+  --color-brand-100: #FFE6D5;
+  --color-brand-200: #FFC8AA;
+  --color-brand-300: #FFA174;
+  --color-brand-400: #FF7A3C;
+  --color-brand-500: #FF5E1F;
+  --color-brand-600: #F04205;
+  --color-brand-700: #C73206;
+  --color-brand-800: #9D290D;
+  --color-brand-900: #7E250F;
+  --color-brand-950: #5E1C0C;
+  /* backward-compatible aliases for existing primary-* utilities */
+  --color-primary-50: #FFF4ED;
+  --color-primary-100: #FFE6D5;
+  --color-primary-200: #FFC8AA;
+  --color-primary-300: #FFA174;
+  --color-primary-400: #FF7A3C;
+  --color-primary-500: #FF5E1F;
+  --color-primary-600: #F04205;
+  --color-primary-700: #C73206;
+  --color-primary-800: #9D290D;
+  --color-primary-900: #7E250F;
+  /* accents */
+  --color-saffron: #F2A900;
+  --color-noor-gold: #E8B23A;
+  --color-teal: #0F6E63;
+  --color-accent: #1E5A8C;
+  /* semantic status */
+  --color-success: #2A7F4B;
+  --color-warning: #F59E0B;
+  --color-danger: #DC2626;
+  /* Cairo Carbon surfaces (light) */
+  --color-canvas: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-surface-sunken: #EEF0F3;
+  --color-ink: #10141A;
+  --color-ink-soft: #5A6573;
+  --color-line: #E4E7EC;
+  /* focus ring (brand-400) */
+  --color-ring: #FF7A3C;
+  /* fonts */
+  --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Cairo", system-ui, sans-serif;
+  --font-num: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+/* Dark theme — Cairo Carbon dark. Overrides the surface vars; Tailwind utilities
+   (bg-canvas, text-ink, border-line, …) read these at runtime and flip. */
+html.dark,
+.theme-dark {
+  --color-canvas: #0E1115;
+  --color-surface: #171B21;
+  --color-surface-sunken: #21262E;
+  --color-ink: #EDF0F4;
+  --color-ink-soft: #9AA5B3;
+  --color-line: #2A2F38;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  /* Latin tabular numerals for prices, totals, stats, tables */
+  .num,
+  .tabular-nums {
+    font-family: var(--font-num);
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-variant-numeric: tabular-nums;
+  }
 }

@@ -1,5 +1,11 @@
 @import 'primeicons/primeicons.css';
 
+/* ============================================================
+   Cairo Carbon — admin-web shell tokens.
+   Sleek monochrome operational surface; brand #FF5E1F is the one
+   action color. Surface values mirror packages/design-tokens
+   adminSurfaces. Light is default; `.dark-mode` flips the vars.
+   ============================================================ */
 :root {
   --delivary-primary: #FF5E1F;
   --delivary-primary-light: #FF7A3C;
@@ -8,21 +14,48 @@
   --sidebar-collapsed-width: 72px;
   --topbar-height: 60px;
 
-  /* Freya-inspired surface colors */
-  --surface-ground: #f8f9fa;
-  --surface-section: #ffffff;
-  --surface-card: #ffffff;
-  --surface-overlay: #ffffff;
-  --surface-border: #e2e8f0;
-  --surface-hover: #f1f5f9;
+  /* fonts */
+  --font-body: 'IBM Plex Sans Arabic', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Cairo', 'Plus Jakarta Sans', var(--font-body);
+  --font-num: 'Plus Jakarta Sans', 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
 
-  /* Sidebar theme (dark) */
-  --sidebar-bg: #1e293b;
-  --sidebar-bg-alt: #0f172a;
-  --sidebar-text: #94a3b8;
-  --sidebar-text-active: #ffffff;
+  /* Carbon surfaces — light */
+  --surface-ground: #F7F8FA;
+  --surface-section: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-overlay: #FFFFFF;
+  --surface-border: #E4E7EC;
+  --surface-hover: #EEF0F3;
+  --text-color: #10141A;
+  --text-color-2: #5A6573;
+  --scrollbar-thumb: #CBD2DB;
+  --scrollbar-thumb-hover: #9AA5B3;
+
+  /* Sidebar — carbon monochrome */
+  --sidebar-bg: #171B21;
+  --sidebar-bg-alt: #0E1115;
+  --sidebar-text: #9AA5B3;
+  --sidebar-text-active: #EDF0F4;
   --sidebar-item-hover: rgba(255, 255, 255, 0.06);
   --sidebar-item-active-bg: linear-gradient(135deg, #FF5E1F 0%, #F04205 100%);
+}
+
+/* Dark theme — flips Carbon surfaces; PrimeVue components flip via .dark-mode preset. */
+.dark-mode {
+  --surface-ground: #0E1115;
+  --surface-section: #171B21;
+  --surface-card: #171B21;
+  --surface-overlay: #21262E;
+  --surface-border: #2A2F38;
+  --surface-hover: #21262E;
+  --text-color: #EDF0F4;
+  --text-color-2: #9AA5B3;
+  --scrollbar-thumb: #2A2F38;
+  --scrollbar-thumb-hover: #3A4250;
+  /* sidebar already reads as carbon; nudge it one notch darker than content */
+  --sidebar-bg: #0E1115;
+  --sidebar-bg-alt: #080A0D;
 }
 
 * {
@@ -36,11 +69,11 @@ html {
 }
 
 body {
-  font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background: var(--surface-ground);
-  color: #1e293b;
+  color: var(--text-color);
 }
 
 [dir="rtl"] body {
@@ -52,7 +85,19 @@ a {
   text-decoration: none;
 }
 
-/* Scrollbar styling (Freya-like) */
+/* Latin tabular numerals for stats / tables / IDs / money */
+.num,
+.tabular-nums {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -63,12 +108,12 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* Transitions */
@@ -93,7 +138,7 @@ a {
   opacity: 0;
 }
 
-/* PrimeVue overrides for Freya feel */
+/* PrimeVue overrides — Carbon feel */
 .p-card {
   border-radius: 12px !important;
   border: 1px solid var(--surface-border) !important;
@@ -110,7 +155,7 @@ a {
   font-size: 0.8rem !important;
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
-  color: #64748b !important;
+  color: var(--text-color-2) !important;
 }
 
 .p-datatable .p-datatable-tbody > tr {

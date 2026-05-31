@@ -8,6 +8,7 @@ import { TimeSeriesQueryDto } from './dto/time-series-query.dto';
 export interface DashboardResult {
   orderCount: number;
   revenue: number;
+  currency: string;
   avgDeliveryMinutes: number | null;
   avgRating: number | null;
   activeDrivers: number;
@@ -125,9 +126,19 @@ export class AnalyticsService {
         `,
       ]);
 
+    // Display currency = the tenant's (or vendor's) operating currency, taken
+    // from its most recent order. Avoids hardcoding a currency in the UI; falls
+    // back to EGP (platform's primary market) when no orders exist yet.
+    const currencyRow = await this.prisma.order.findFirst({
+      where: vendorId ? { tenantId, vendorId } : { tenantId },
+      select: { currency: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
     return {
       orderCount,
       revenue,
+      currency: currencyRow?.currency ?? 'EGP',
       avgDeliveryMinutes: avgDeliveryRows[0]?.avg ?? null,
       avgRating,
       activeDrivers: Number(activeDriversRows[0]?.count ?? 0),

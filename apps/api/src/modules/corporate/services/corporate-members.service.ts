@@ -125,7 +125,10 @@ export class CorporateMembersService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { user: { select: { id: true, fullName: true, email: true, phone: true } } },
+        include: {
+          user: { select: { id: true, fullName: true, email: true, phone: true } },
+          department: { select: { id: true, name: true, code: true } },
+        },
       }),
       this.prisma.corporateMembership.count({ where }),
     ]);
@@ -198,6 +201,7 @@ export class CorporateMembersService {
       joinedAt: membership.joinedAt?.toISOString() ?? null,
       createdAt: membership.createdAt.toISOString(),
       ...(membership.user && { user: membership.user }),
+      ...(membership.department && { department: membership.department }),
     };
   }
 }

@@ -1,23 +1,90 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Design tokens — Saffron Table (customer)
+   GENERATED from @delivary/design-tokens.
+   Do not edit the @theme block by hand; instead edit
+   packages/design-tokens/src/colors.ts + css.ts and run
+   `pnpm --filter @delivary/design-tokens build:css`,
+   then sync the output here.
+   ============================================================ */
 @theme {
-  --color-primary-50: #fff7ed;
-  --color-primary-100: #ffedd5;
-  --color-primary-200: #fed7aa;
-  --color-primary-300: #fdba74;
-  --color-primary-400: #fb923c;
-  --color-primary-500: #f97316;
-  --color-primary-600: #ea580c;
-  --color-primary-700: #c2410c;
-  --color-primary-800: #9a3412;
-  --color-primary-900: #7c2d12;
+  /* brand ramp — single source of truth (#FF5E1F) */
+  --color-brand-50: #FFF4ED;
+  --color-brand-100: #FFE6D5;
+  --color-brand-200: #FFC8AA;
+  --color-brand-300: #FFA174;
+  --color-brand-400: #FF7A3C;
+  --color-brand-500: #FF5E1F;
+  --color-brand-600: #F04205;
+  --color-brand-700: #C73206;
+  --color-brand-800: #9D290D;
+  --color-brand-900: #7E250F;
+  /* backward-compatible aliases for existing primary-* utilities */
+  --color-primary-50: #FFF4ED;
+  --color-primary-100: #FFE6D5;
+  --color-primary-200: #FFC8AA;
+  --color-primary-300: #FFA174;
+  --color-primary-400: #FF7A3C;
+  --color-primary-500: #FF5E1F;
+  --color-primary-600: #F04205;
+  --color-primary-700: #C73206;
+  --color-primary-800: #9D290D;
+  --color-primary-900: #7E250F;
+  /* accents */
+  --color-saffron: #F2A900;
+  --color-noor-gold: #E8B23A;
+  --color-teal: #0F6E63;
+  --color-accent: #1E5A8C;
+  /* semantic status */
+  --color-success: #2A7F4B;
+  --color-warning: #F59E0B;
+  --color-danger: #DC2626;
+  /* customer surfaces — Saffron Table (light) */
+  --color-canvas: #FBF7F2;
+  --color-surface: #FFFFFF;
+  --color-surface-sunken: #F5ECE2;
+  --color-ink: #1A1410;
+  --color-ink-soft: #6E5F54;
+  --color-line: #EFE6DC;
+  /* fonts */
+  --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-num: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+/* Dark theme — overrides the customer surface vars; Tailwind utilities
+   (bg-canvas, text-ink, …) read these at runtime and flip automatically. */
+html.dark,
+.theme-dark {
+  --color-canvas: #14110F;
+  --color-surface: #1F1A17;
+  --color-surface-sunken: #2A2320;
+  --color-ink: #FBF7F2;
+  --color-ink-soft: #B8A99E;
+  --color-line: #3A322D;
 }
 
-html[dir="rtl"] body {
-  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  /* Latin tabular numerals for prices, totals, stats, tables */
+  .num,
+  .tabular-nums {
+    font-family: var(--font-num);
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-variant-numeric: tabular-nums;
+  }
 }

@@ -67,7 +67,7 @@ onMounted(() => {
 <template>
   <div class="tenants-page">
     <div class="page-header">
-      <h1 class="page-title">{{ t('tenants.title') }}</h1>
+      <h1 class="page-title font-display">{{ t('tenants.title') }}</h1>
     </div>
 
     <DataTable
@@ -112,7 +112,7 @@ onMounted(() => {
       </Column>
       <Column field="createdAt" :header="t('tenants.createdAt')" sortable>
         <template #body="{ data }">
-          {{ new Date(data.createdAt).toLocaleDateString() }}
+          <span class="num">{{ new Date(data.createdAt).toLocaleDateString() }}</span>
         </template>
       </Column>
       <Column :header="t('tenants.actions')">
@@ -142,7 +142,7 @@ onMounted(() => {
 .page-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-color);
 }
 
 .table-header {
@@ -151,7 +151,7 @@ onMounted(() => {
 }
 
 .tenants-table {
-  background: white;
+  background: var(--surface-card);
   border-radius: 12px;
   overflow: hidden;
 }

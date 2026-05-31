@@ -28,7 +28,11 @@ export class PharmacyAdminService {
     const [prescriptions, total] = await Promise.all([
       this.prisma.prescription.findMany({
         where,
-        include: { images: { orderBy: { sortOrder: 'asc' } } },
+        include: {
+          images: { orderBy: { sortOrder: 'asc' } },
+          customer: { select: { fullName: true, phone: true } },
+          vendor: { select: { nameEn: true, nameAr: true } },
+        },
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' },
@@ -57,6 +61,8 @@ export class PharmacyAdminService {
         })),
         createdAt: p.createdAt.toISOString(),
         updatedAt: p.updatedAt.toISOString(),
+        customer: { fullName: p.customer.fullName, phone: p.customer.phone },
+        vendor: { nameEn: p.vendor.nameEn, nameAr: p.vendor.nameAr },
       })),
       total,
     };
@@ -93,6 +99,7 @@ export class PharmacyAdminService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         include: {
+          vendor: { select: { nameEn: true } },
           items: {
             where: { product: { controlledSubstanceSchedule: { not: 'NONE' } } },
             include: {
@@ -129,6 +136,7 @@ export class PharmacyAdminService {
         orderId: order.id,
         orderNumber: order.orderNumber,
         vendorId: order.vendorId,
+        vendor: { nameEn: order.vendor.nameEn },
         status: order.status,
         createdAt: order.createdAt.toISOString(),
         controlledItems: order.items.map((item) => ({

@@ -40,7 +40,19 @@ const TAX_RATES: Record<string, number> = {
 type OrderWithRelations = Order & {
   items: OrderItem[];
   statusHistory: OrderStatusHistory[];
+  user?: { fullName: string | null; phone: string | null } | null;
+  vendor?: { nameEn: string; nameAr: string } | null;
 };
+
+// Enriched includes for admin list/detail: customer (user) + vendor names.
+// The Order model has no `driver` relation in Prisma (only a scalar driverId),
+// so driver names are resolved separately and injected via toDto's driverName arg.
+const ADMIN_ORDER_INCLUDE = {
+  items: true,
+  statusHistory: { orderBy: { createdAt: 'asc' as const } },
+  user: { select: { fullName: true, phone: true } },
+  vendor: { select: { nameEn: true, nameAr: true } },
+} satisfies Prisma.OrderInclude;
 
 @Injectable()
 export class OrdersService {
@@ -230,10 +242,52 @@ export class OrdersService {
 
     const order = await this.prisma.order.findFirst({
       where,
-      include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        items: true,
+        statusHistory: { orderBy: { createdAt: 'asc' } },
+        vendor: { select: { nameEn: true, nameAr: true } },
+      },
     });
     if (!order) throw new NotFoundException(`Order ${id} not found`);
     return this.toDto(order);
+  }
+
+  async findByIdForAdmin(id: string, tenantId?: string): Promise<OrderResponseDto> {
+    const scopedTenantId = tenantId ?? this.requireTenant();
+    const order = await this.prisma.order.findFirst({
+      where: { id, tenantId: scopedTenantId },
+      include: ADMIN_ORDER_INCLUDE,
+    });
+    if (!order) throw new NotFoundException(`Order ${id} not found`);
+
+    const driverName = await this.resolveDriverName(order.driverId);
+    return this.toDto(order, driverName);
+  }
+
+  // Resolves a driver's display name from the order's scalar driverId.
+  // Returns undefined when no driver is assigned (driver card stays empty),
+  // or a string|null when assigned (DriverProfile.user.fullName).
+  private async resolveDriverName(
+    driverId: string | null,
+  ): Promise<string | null | undefined> {
+    if (!driverId) return undefined;
+    const profile = await this.prisma.driverProfile.findUnique({
+      where: { id: driverId },
+      select: { user: { select: { fullName: true } } },
+    });
+    return profile?.user.fullName ?? null;
+  }
+
+  private async resolveDriverNames(
+    driverIds: (string | null)[],
+  ): Promise<Map<string, string | null>> {
+    const ids = [...new Set(driverIds.filter((d): d is string => !!d))];
+    if (ids.length === 0) return new Map();
+    const profiles = await this.prisma.driverProfile.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, user: { select: { fullName: true } } },
+    });
+    return new Map(profiles.map((p) => [p.id, p.user.fullName]));
   }
 
   async listByUser(
@@ -257,7 +311,11 @@ export class OrdersService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
+        include: {
+          items: true,
+          statusHistory: { orderBy: { createdAt: 'asc' } },
+          vendor: { select: { nameEn: true, nameAr: true } },
+        },
       }),
       this.prisma.order.count({ where }),
     ]);
@@ -302,10 +360,17 @@ export class OrdersService {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
 
+    const search = query.search?.trim();
     const where: Prisma.OrderWhereInput = {
       tenantId,
       ...(query.status && { status: query.status }),
       ...(query.vendorId && { vendorId: query.vendorId }),
+      ...(search && {
+        OR: [
+          { orderNumber: { contains: search, mode: 'insensitive' } },
+          { user: { fullName: { contains: search, mode: 'insensitive' } } },
+        ],
+      }),
     };
 
     const [orders, total] = await Promise.all([
@@ -314,12 +379,19 @@ export class OrdersService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
+        include: ADMIN_ORDER_INCLUDE,
       }),
       this.prisma.order.count({ where }),
     ]);
 
-    return { data: orders.map((o) => this.toDto(o)), total };
+    const driverNames = await this.resolveDriverNames(orders.map((o) => o.driverId));
+
+    return {
+      data: orders.map((o) =>
+        this.toDto(o, o.driverId ? driverNames.get(o.driverId) ?? null : undefined),
+      ),
+      total,
+    };
   }
 
   async updateStatus(
@@ -441,7 +513,10 @@ export class OrdersService {
     return map[status] ?? null;
   }
 
-  private toDto(order: OrderWithRelations): OrderResponseDto {
+  private toDto(
+    order: OrderWithRelations,
+    driverName?: string | null,
+  ): OrderResponseDto {
     return {
       id: order.id,
       tenantId: order.tenantId,
@@ -469,10 +544,20 @@ export class OrdersService {
       cancelledBy: order.cancelledBy,
       estimatedPrepMins: order.estimatedPrepMins,
       estimatedDeliveryMins: order.estimatedDeliveryMins,
+      isExpress: order.isExpress,
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
       items: order.items.map((item) => this.toItemDto(item)),
       statusHistory: order.statusHistory.map((h) => this.toHistoryDto(h)),
+      ...(order.user !== undefined && order.user !== null
+        ? { customer: { fullName: order.user.fullName, phone: order.user.phone } }
+        : {}),
+      ...(order.vendor !== undefined && order.vendor !== null
+        ? { vendor: { nameEn: order.vendor.nameEn, nameAr: order.vendor.nameAr } }
+        : {}),
+      ...(driverName !== undefined
+        ? { driver: { fullName: driverName } }
+        : {}),
     };
   }
 

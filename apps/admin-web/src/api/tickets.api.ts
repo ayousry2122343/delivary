@@ -21,8 +21,8 @@ export interface SupportTicket {
   closedAt: string | null;
   escalatedAt: string | null;
   createdAt: string;
-  createdBy?: { fullName: string | null; email: string | null; role: string };
-  assignedTo?: { fullName: string | null; email: string | null } | null;
+  createdBy?: { fullName: string | null; email?: string | null; role: string };
+  assignedTo?: { fullName: string | null; email?: string | null } | null;
   order?: { orderNumber: string } | null;
 }
 

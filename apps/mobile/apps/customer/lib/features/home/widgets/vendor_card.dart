@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:delivary_core/core.dart';
 import 'package:delivary_ui/ui.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 class VendorCard extends StatelessWidget {
   const VendorCard({super.key, required this.vendor});
   final Vendor vendor;
@@ -11,6 +13,7 @@ class VendorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = AppLocalizations.of(context);
 
     return GestureDetector(
       onTap: () => context.push('/vendors/${vendor.slug}'),
@@ -36,9 +39,9 @@ class VendorCard extends StatelessWidget {
                   ]),
                   const SizedBox(height: 4),
                   Row(children: [
-                    StatusBadge(label: vendor.isOpen ? 'Open' : 'Closed', status: vendor.isOpen ? 'delivered' : 'cancelled'),
+                    StatusBadge(label: vendor.isOpen ? l10n.open : l10n.closed, status: vendor.isOpen ? 'delivered' : 'cancelled'),
                     const SizedBox(width: 8),
-                    if (vendor.deliveryTimeMin != null) Text('${vendor.deliveryTimeMin} min', style: Theme.of(context).textTheme.bodySmall),
+                    if (vendor.deliveryTimeMin != null) Text(l10n.minutes(vendor.deliveryTimeMin!), style: Theme.of(context).textTheme.bodySmall),
                     const Spacer(),
                     if (vendor.deliveryFee != null) PriceText(amount: vendor.deliveryFee!, style: Theme.of(context).textTheme.bodySmall),
                   ]),

@@ -17,40 +17,52 @@ export type PaymentMethod = 'COD' | 'CARD' | 'WALLET' | 'CORPORATE';
 export interface OrderItem {
   id: string;
   productId: string;
-  productNameEn: string;
-  productNameAr: string;
+  nameEn: string;
+  nameAr: string;
   quantity: number;
   unitPrice: number;
   totalPrice: number;
-  notes: string | null;
+  specialNotes: string | null;
 }
 
 export interface OrderStatusHistory {
   id: string;
-  status: OrderStatus;
+  fromStatus: OrderStatus | null;
+  toStatus: OrderStatus;
   note: string | null;
   createdAt: string;
+}
+
+export interface OrderCustomerSummary {
+  fullName: string | null;
+  phone: string | null;
+}
+
+export interface OrderVendorSummary {
+  nameEn: string;
+  nameAr: string;
+}
+
+export interface OrderDriverSummary {
+  fullName: string | null;
 }
 
 export interface Order {
   id: string;
   orderNumber: string;
   status: OrderStatus;
-  customerId: string;
-  customerName: string | null;
-  customerPhone: string | null;
+  userId: string;
   vendorId: string;
-  vendorNameEn: string;
-  vendorNameAr: string;
-  driverProfileId: string | null;
-  driverName: string | null;
+  customer?: OrderCustomerSummary;
+  vendor?: OrderVendorSummary;
+  driver?: OrderDriverSummary;
   items: OrderItem[];
   subtotal: number;
   deliveryFee: number;
   discount: number;
   total: number;
+  currency: string;
   paymentMethod: PaymentMethod;
-  paymentStatus: string;
   specialNotes: string | null;
   isExpress: boolean;
   scheduledAt: string | null;
@@ -77,7 +89,7 @@ export const ordersApi = {
     api.get<PaginatedResponse<Order>>('/api/v1/orders/admin', { params }),
 
   getById: (id: string) =>
-    api.get<{ data: Order }>(`/api/v1/orders/${id}`),
+    api.get<{ data: Order }>(`/api/v1/orders/admin/${id}`),
 
   updateStatus: (id: string, data: { status: OrderStatus; note?: string }) =>
     api.patch<{ data: Order }>(`/api/v1/orders/${id}/status`, data),

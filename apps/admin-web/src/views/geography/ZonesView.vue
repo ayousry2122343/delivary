@@ -36,7 +36,7 @@ onMounted(fetchZones);
 <template>
   <div class="zones-page">
     <div class="page-header">
-      <h1 class="page-title">{{ t('zones.title') }}</h1>
+      <h1 class="page-title font-display">{{ t('zones.title') }}</h1>
     </div>
 
     <DataTable
@@ -63,13 +63,13 @@ onMounted(fetchZones);
         </template>
       </Column>
       <Column field="baseDeliveryFee" :header="t('zones.deliveryFee')" sortable>
-        <template #body="{ data }">{{ Number(data.baseDeliveryFee).toFixed(2) }}</template>
+        <template #body="{ data }"><span class="num">{{ Number(data.baseDeliveryFee).toFixed(2) }}</span></template>
       </Column>
       <Column field="minOrderValue" :header="t('zones.minOrder')" sortable>
-        <template #body="{ data }">{{ Number(data.minOrderValue).toFixed(2) }}</template>
+        <template #body="{ data }"><span class="num">{{ Number(data.minOrderValue).toFixed(2) }}</span></template>
       </Column>
       <Column field="surgeMultiplier" :header="t('zones.surge')" sortable>
-        <template #body="{ data }">{{ Number(data.surgeMultiplier).toFixed(1) }}x</template>
+        <template #body="{ data }"><span class="num">{{ Number(data.surgeMultiplier).toFixed(1) }}x</span></template>
       </Column>
       <Column :header="t('tenants.actions')">
         <template #body>
@@ -91,11 +91,11 @@ onMounted(fetchZones);
 .page-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-color);
 }
 
 .zones-table {
-  background: white;
+  background: var(--surface-card);
   border-radius: 12px;
   overflow: hidden;
 }

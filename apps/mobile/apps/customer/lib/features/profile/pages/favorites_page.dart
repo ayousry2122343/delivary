@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:delivary_core/core.dart';
 import 'package:delivary_ui/ui.dart';
+import '../../../l10n/app_localizations.dart';
 import '../providers/profile_providers.dart';
 
 class FavoritesPage extends ConsumerWidget {
@@ -12,14 +13,15 @@ class FavoritesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final favorites = ref.watch(favoritesProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Favorites')),
+      appBar: AppBar(title: Text(l10n.myFavorites)),
       body: favorites.when(
         data: (list) => list.isEmpty
-            ? const EmptyState(
+            ? EmptyState(
                 icon: Icons.favorite_border,
-                title: 'No favorites yet',
+                title: l10n.noFavoritesYet,
               )
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -33,8 +35,8 @@ class FavoritesPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Failed to load favorites',
-          actionLabel: 'Retry',
+          title: l10n.failedToLoadFavorites,
+          actionLabel: l10n.retry,
           onAction: () => ref.invalidate(favoritesProvider),
         ),
       ),
@@ -47,8 +49,9 @@ class FavoritesPage extends ConsumerWidget {
       ref.invalidate(favoritesProvider);
     } catch (_) {
       if (context.mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to remove favorite')),
+          SnackBar(content: Text(l10n.failedToRemoveFavorite)),
         );
       }
     }
@@ -63,6 +66,7 @@ class _FavoriteVendorTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = AppLocalizations.of(context);
 
     return Dismissible(
       key: ValueKey(vendor.id),
@@ -105,7 +109,7 @@ class _FavoriteVendorTile extends StatelessWidget {
           child: Row(
             children: [
               StatusBadge(
-                label: vendor.isOpen ? 'Open' : 'Closed',
+                label: vendor.isOpen ? l10n.open : l10n.closed,
                 status: vendor.isOpen ? 'delivered' : 'cancelled',
               ),
               const SizedBox(width: 8),
@@ -127,7 +131,7 @@ class _FavoriteVendorTile extends StatelessWidget {
               if (vendor.deliveryTimeMin != null) ...[
                 const SizedBox(width: 8),
                 Text(
-                  '${vendor.deliveryTimeMin} min',
+                  l10n.minutes(vendor.deliveryTimeMin!),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: DelivaryColors.textSecondary,
                       ),
@@ -139,7 +143,7 @@ class _FavoriteVendorTile extends StatelessWidget {
         trailing: IconButton(
           icon: const Icon(Icons.favorite, color: Colors.red),
           onPressed: onRemove,
-          tooltip: 'Remove from favorites',
+          tooltip: l10n.removeFromFavorites,
         ),
       ),
     );

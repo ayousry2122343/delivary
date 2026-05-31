@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:delivary_ui/ui.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../providers/core_providers.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -9,6 +10,7 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authStateProvider);
     final user = authState.user;
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
@@ -33,7 +35,7 @@ class ProfilePage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        user?.name ?? 'Guest',
+                        user?.name ?? l10n.guest,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       if (user?.phone != null) ...[
@@ -63,28 +65,28 @@ class ProfilePage extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
         // Menu items
-        Text('Account', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: DelivaryColors.textSecondary)),
+        Text(l10n.account, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: DelivaryColors.textSecondary)),
         const SizedBox(height: 8),
         Card(
           child: Column(
             children: [
               ListTile(
                 leading: const Icon(Icons.location_on_outlined),
-                title: const Text('My Addresses'),
+                title: Text(l10n.myAddresses),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/profile/addresses'),
               ),
               const Divider(height: 1, indent: 56),
               ListTile(
                 leading: const Icon(Icons.favorite_border),
-                title: const Text('My Favorites'),
+                title: Text(l10n.myFavorites),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/profile/favorites'),
               ),
               const Divider(height: 1, indent: 56),
               ListTile(
                 leading: const Icon(Icons.notifications_outlined),
-                title: const Text('Notifications'),
+                title: Text(l10n.notifications),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/notifications'),
               ),
@@ -92,14 +94,14 @@ class ProfilePage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Preferences', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: DelivaryColors.textSecondary)),
+        Text(l10n.preferences, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: DelivaryColors.textSecondary)),
         const SizedBox(height: 8),
         Card(
           child: Column(
             children: [
               ListTile(
                 leading: const Icon(Icons.language_outlined),
-                title: const Text('Language'),
+                title: Text(l10n.language),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -116,21 +118,21 @@ class ProfilePage extends ConsumerWidget {
                 onTap: () {
                   final newLocale = isAr ? 'en' : 'ar';
                   ref.read(localeProvider.notifier).state = newLocale;
-                  ref.read(preferencesProvider).setLocale(newLocale);
+                  ref.read(preferencesProvider).locale = newLocale;
                 },
               ),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        Text('Session', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: DelivaryColors.textSecondary)),
+        Text(l10n.session, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: DelivaryColors.textSecondary)),
         const SizedBox(height: 8),
         Card(
           child: ListTile(
-            leading: Icon(Icons.logout, color: DelivaryColors.error),
+            leading: const Icon(Icons.logout, color: DelivaryColors.error),
             title: Text(
-              'Logout',
-              style: TextStyle(color: DelivaryColors.error),
+              l10n.logout,
+              style: const TextStyle(color: DelivaryColors.error),
             ),
             onTap: () => _confirmLogout(context, ref),
           ),
@@ -140,22 +142,23 @@ class ProfilePage extends ConsumerWidget {
   }
 
   void _confirmLogout(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to log out?'),
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
               ref.read(authStateProvider.notifier).logout();
             },
-            child: Text('Logout', style: TextStyle(color: DelivaryColors.error)),
+            child: Text(l10n.logout, style: const TextStyle(color: DelivaryColors.error)),
           ),
         ],
       ),

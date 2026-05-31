@@ -17,6 +17,7 @@ import { UserRole } from '@prisma/client';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { VendorsService } from './services/vendors.service';
 import { BranchesService } from './services/branches.service';
 import {
@@ -25,6 +26,13 @@ import {
   VendorListQueryDto,
 } from './dto/vendor.dto';
 import { CreateBranchDto, UpdateBranchDto, WorkingHoursDto } from './dto/branch.dto';
+
+interface AuthUser {
+  id: string;
+  tenantId: string | null;
+  role: string;
+  clientApp: string;
+}
 
 @ApiTags('vendors')
 @ApiBearerAuth()
@@ -56,6 +64,41 @@ export class VendorsController {
   async listVendors(@Query() query: VendorListQueryDto) {
     const result = await this.vendors.list(query);
     return { data: result.data, meta: { total: result.total } };
+  }
+
+  // ─── Vendor self-service (owner resolves their OWN vendor by ownerId) ───
+  // NOTE: these `me` routes MUST be declared before the `:id` routes below,
+  // otherwise Express matches `/vendors/me` against `@Get(':id')` with id="me".
+
+  @Get('me')
+  @Roles(UserRole.VENDOR_OWNER)
+  @ApiOperation({ summary: "Get the current owner's vendor" })
+  async getMyVendor(@CurrentUser() user: AuthUser) {
+    return { data: await this.vendors.findByOwner(user.id) };
+  }
+
+  @Patch('me')
+  @Roles(UserRole.VENDOR_OWNER)
+  @ApiOperation({ summary: "Update the current owner's vendor" })
+  async updateMyVendor(@CurrentUser() user: AuthUser, @Body() dto: UpdateVendorDto) {
+    const vendor = await this.vendors.findByOwner(user.id);
+    return { data: await this.vendors.update(vendor.id, dto) };
+  }
+
+  @Get('me/hours')
+  @Roles(UserRole.VENDOR_OWNER)
+  @ApiOperation({ summary: "Get the current owner's default-branch working hours" })
+  async getMyHours(@CurrentUser() user: AuthUser) {
+    const vendor = await this.vendors.findByOwner(user.id);
+    return { data: await this.branches.getDefaultBranchHours(vendor.id) };
+  }
+
+  @Put('me/hours')
+  @Roles(UserRole.VENDOR_OWNER)
+  @ApiOperation({ summary: "Replace the current owner's default-branch working hours" })
+  async setMyHours(@CurrentUser() user: AuthUser, @Body() hours: WorkingHoursDto[]) {
+    const vendor = await this.vendors.findByOwner(user.id);
+    return { data: await this.branches.setDefaultBranchHours(vendor.id, hours) };
   }
 
   @Get(':id')

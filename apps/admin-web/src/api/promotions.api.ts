@@ -37,9 +37,9 @@ export interface CreatePromotionPayload {
   descriptionAr?: string;
 }
 
-export interface UpdatePromotionPayload extends Partial<CreatePromotionPayload> {
+export type UpdatePromotionPayload = Partial<Omit<CreatePromotionPayload, 'code'>> & {
   status?: PromotionStatus;
-}
+};
 
 export interface PromotionListQuery {
   page?: number;

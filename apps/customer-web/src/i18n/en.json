@@ -96,18 +96,16 @@
     "orderNumber": "Order #{{number}}",
     "placedAt": "Placed {{time}}",
     "status": {
-      "created": "Placed",
-      "payment_pending": "Payment Pending",
-      "vendor_accepted": "Accepted",
-      "vendor_rejected": "Rejected",
-      "preparing": "Preparing",
-      "ready_for_pickup": "Ready for Pickup",
-      "picked_up": "Picked Up",
-      "in_transit": "On the Way",
-      "delivered": "Delivered",
-      "cancelled": "Cancelled",
-      "refunded": "Refunded",
-      "failed": "Failed"
+      "PENDING": "Pending",
+      "PENDING_RX_VERIFICATION": "Awaiting Prescription",
+      "ACCEPTED": "Accepted",
+      "PREPARING": "Preparing",
+      "READY": "Ready",
+      "PICKED_UP": "Picked Up",
+      "ON_THE_WAY": "On the Way",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled",
+      "REFUNDED": "Refunded"
     }
   },
   "profile": {

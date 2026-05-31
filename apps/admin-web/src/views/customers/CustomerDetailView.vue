@@ -78,7 +78,7 @@ onMounted(() => store.fetchCustomer(customerId));
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('customers.phone') }}</span>
-                  <span>{{ customer.phone || '—' }}</span>
+                  <span class="num">{{ customer.phone || '—' }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('customers.email') }}</span>
@@ -86,15 +86,15 @@ onMounted(() => store.fetchCustomer(customerId));
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('customers.totalOrders') }}</span>
-                  <span>{{ customer._count?.orders ?? 0 }}</span>
+                  <span class="num">{{ customer._count?.orders ?? 0 }}</span>
                 </div>
                 <div class="detail-row" v-if="customer.lastLoginAt">
                   <span class="detail-label">{{ t('customers.lastLogin') }}</span>
-                  <span>{{ new Date(customer.lastLoginAt).toLocaleDateString() }}</span>
+                  <span class="num">{{ new Date(customer.lastLoginAt).toLocaleDateString() }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="detail-label">{{ t('customers.joinedAt') }}</span>
-                  <span>{{ new Date(customer.createdAt).toLocaleDateString() }}</span>
+                  <span class="num">{{ new Date(customer.createdAt).toLocaleDateString() }}</span>
                 </div>
               </div>
             </template>
@@ -135,11 +135,11 @@ onMounted(() => store.fetchCustomer(customerId));
               <StatusBadge :status="data.status" />
             </template>
           </Column>
-          <Column field="totalAmount" :header="t('orders.total')" style="min-width: 100px">
-            <template #body="{ data }">{{ Number(data.total).toFixed(2) }}</template>
+          <Column field="total" :header="t('orders.total')" style="min-width: 100px">
+            <template #body="{ data }"><span class="num">{{ Number(data.total).toFixed(2) }}</span></template>
           </Column>
           <Column field="createdAt" :header="t('orders.date')" style="min-width: 120px">
-            <template #body="{ data }">{{ new Date(data.createdAt).toLocaleDateString() }}</template>
+            <template #body="{ data }"><span class="num">{{ new Date(data.createdAt).toLocaleDateString() }}</span></template>
           </Column>
           <template #empty>
             <div class="empty-state">{{ t('customers.noOrders') }}</div>
@@ -157,7 +157,7 @@ onMounted(() => store.fetchCustomer(customerId));
                   <img v-if="fav.vendor.logoUrl" :src="fav.vendor.logoUrl" class="fav-logo" :alt="fav.vendor.nameEn" />
                   <div v-else class="fav-logo-placeholder">{{ fav.vendor.nameEn.charAt(0) }}</div>
                   <div>
-                    <div class="fav-name">{{ fav.vendor.nameEn }}</div>
+                    <div class="fav-name font-display">{{ fav.vendor.nameEn }}</div>
                     <div class="fav-name-ar">{{ fav.vendor.nameAr }}</div>
                   </div>
                 </div>
@@ -179,17 +179,17 @@ onMounted(() => store.fetchCustomer(customerId));
 .detail-rows { display: flex; flex-direction: column; gap: 0.75rem; }
 .detail-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--surface-border); }
 .detail-row:last-child { border-bottom: none; }
-.detail-label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+.detail-label { font-size: 0.85rem; color: var(--text-color-2); font-weight: 500; }
 .addresses-grid, .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
 .addr-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
 .addr-label { font-weight: 600; font-size: 0.95rem; }
-.addr-text { font-size: 0.85rem; color: #334155; }
-.addr-landmark { font-size: 0.8rem; color: #64748b; margin-top: 0.25rem; display: flex; align-items: center; gap: 0.35rem; }
+.addr-text { font-size: 0.85rem; color: var(--text-color); }
+.addr-landmark { font-size: 0.8rem; color: var(--text-color-2); margin-top: 0.25rem; display: flex; align-items: center; gap: 0.35rem; }
 .orders-table { border-radius: 12px; overflow: hidden; }
 .fav-vendor { display: flex; align-items: center; gap: 0.75rem; }
 .fav-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
 .fav-logo-placeholder { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #FF5E1F 0%, #F04205 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; }
-.fav-name { font-weight: 600; color: #0f172a; }
-.fav-name-ar { font-size: 0.8rem; color: #64748b; }
-.empty-state, .loading-state { text-align: center; padding: 3rem; color: #64748b; }
+.fav-name { font-weight: 600; color: var(--text-color); }
+.fav-name-ar { font-size: 0.8rem; color: var(--text-color-2); }
+.empty-state, .loading-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

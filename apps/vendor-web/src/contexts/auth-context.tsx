@@ -19,6 +19,33 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+/**
+ * Build the app user from the real API. `GET /auth/me` returns the account only
+ * (no vendor info), so we additionally resolve the owned vendor via `GET /vendors/me`
+ * to get vendorId + vendorName (used across the app, e.g. menu catalog calls). A
+ * user who owns no vendor still authenticates — vendor fields stay empty.
+ */
+async function resolveUser(): Promise<VendorUser> {
+  const me = (await apiClient.get('/auth/me')).data.data;
+  let vendorId = '';
+  let vendorName = '';
+  try {
+    const vendor = (await apiClient.get('/vendors/me')).data.data;
+    vendorId = vendor.id;
+    vendorName = vendor.nameEn;
+  } catch {
+    // user may not own a vendor — leave vendor fields empty
+  }
+  return {
+    id: me.id,
+    email: me.email ?? '',
+    name: me.fullName ?? me.email ?? '',
+    role: me.role,
+    vendorId,
+    vendorName,
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<VendorUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,9 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const token = localStorage.getItem('vendor_access_token');
     if (token) {
-      apiClient
-        .get('/auth/me')
-        .then((res) => setUser(res.data.data))
+      resolveUser()
+        .then(setUser)
         .catch(() => {
           localStorage.removeItem('vendor_access_token');
           localStorage.removeItem('vendor_refresh_token');
@@ -40,11 +66,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const { data } = await apiClient.post('/auth/login', { email, password });
+    const { data } = await apiClient.post('/auth/email/login', { email, password });
     localStorage.setItem('vendor_access_token', data.data.accessToken);
     localStorage.setItem('vendor_refresh_token', data.data.refreshToken);
-    const me = await apiClient.get('/auth/me');
-    setUser(me.data.data);
+    setUser(await resolveUser());
   };
 
   const logout = () => {

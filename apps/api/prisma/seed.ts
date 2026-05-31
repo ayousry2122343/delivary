@@ -1,5 +1,6 @@
 import { PrismaClient, TenantStatus, TenantPlanTier } from '@prisma/client';
 import { createId } from '@paralleldrive/cuid2';
+import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -477,6 +478,38 @@ async function seedVendorsAndCatalog(tenantId: string) {
     }
   }
   console.log(`Seeded ${vendorCount} vendors, ${categoryCount} categories, ${productCount} products`);
+
+  // ───── Seed a demo VENDOR_OWNER that OWNS the first demo vendor ─────
+  // Vendor-scoped endpoints (analytics/dashboard/vendor, orders/vendor, vendors/me)
+  // resolve the vendor via `ownerId === user.id`, so the demo vendor needs an owner
+  // for the vendor-web app to load real data. Idempotent: upsert user, set ownerId once.
+  const ownerEmail = process.env.DEMO_VENDOR_OWNER_EMAIL ?? 'owner@shawarma-house.demo';
+  const ownerPassword = process.env.DEMO_VENDOR_OWNER_PASSWORD ?? 'VendorOwner123!';
+  const vendorOwner = await prisma.user.upsert({
+    where: { tenantId_email: { tenantId, email: ownerEmail } },
+    update: {},
+    create: {
+      tenantId,
+      role: 'VENDOR_OWNER',
+      email: ownerEmail,
+      emailVerified: true,
+      passwordHash: await bcrypt.hash(ownerPassword, 10),
+      fullName: 'Shawarma House Owner',
+      status: 'ACTIVE',
+    },
+  });
+  const primaryVendor = await prisma.vendor.findFirst({
+    where: { tenantId, slug: 'shawarma-house' },
+  });
+  if (primaryVendor && !primaryVendor.ownerId) {
+    await prisma.vendor.update({
+      where: { id: primaryVendor.id },
+      data: { ownerId: vendorOwner.id },
+    });
+  }
+  console.log(
+    `Seeded demo VENDOR_OWNER ${ownerEmail} (password: ${ownerPassword}) → owns vendor "shawarma-house"`,
+  );
 }
 
 main()

@@ -39,8 +39,16 @@ export const useBannersStore = defineStore('banners', () => {
   }
 
   async function reorderBanners(items: { id: string; position: number }[]) {
-    const res = await bannersApi.reorder(items);
-    banners.value = res.data.data;
+    // Optimistically apply the new positions to the local list so the grid
+    // reorders immediately, then persist and re-sync from the backend. The
+    // reorder endpoint returns { success: boolean }, not the banner list.
+    const positionById = new Map(items.map(i => [i.id, i.position]));
+    banners.value = [...banners.value]
+      .map(b => (positionById.has(b.id) ? { ...b, position: positionById.get(b.id)! } : b))
+      .sort((a, b) => a.position - b.position);
+
+    await bannersApi.reorder(items);
+    await fetchBanners();
   }
 
   return {

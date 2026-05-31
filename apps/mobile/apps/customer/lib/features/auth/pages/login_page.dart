@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:delivary_ui/ui.dart';
+import '../../../l10n/app_localizations.dart';
 import '../providers/auth_providers.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -19,6 +20,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final otpState = ref.watch(otpProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -28,14 +30,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              Icon(Icons.delivery_dining, size: 80, color: DelivaryColors.primary),
+              const Icon(Icons.delivery_dining, size: 80, color: DelivaryColors.primary),
               const SizedBox(height: 16),
-              Text('Welcome to Delivary', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+              Text(l10n.welcome, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
               const SizedBox(height: 48),
               if (otpState.step == OtpStep.phone) ...[
                 DelivaryTextField(
                   controller: _phoneController,
-                  label: 'Phone Number',
+                  label: l10n.phoneNumber,
                   hint: '+20 1XX XXX XXXX',
                   keyboardType: TextInputType.phone,
                   textDirection: TextDirection.ltr,
@@ -43,12 +45,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
                 const SizedBox(height: 16),
                 DelivaryButton(
-                  label: 'Send Code',
+                  label: l10n.sendOtp,
                   isLoading: otpState.isLoading,
                   onPressed: () => ref.read(otpProvider.notifier).sendOtp(_phoneController.text.trim()),
                 ),
               ] else ...[
-                Text('Enter Verification Code', style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+                Text(l10n.enterOtp, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
                 Text(otpState.phone, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
@@ -61,20 +63,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
                 const SizedBox(height: 16),
                 DelivaryButton(
-                  label: 'Verify',
+                  label: l10n.verifyOtp,
                   isLoading: otpState.isLoading,
                   onPressed: () => ref.read(otpProvider.notifier).verifyOtp(_otpController.text.trim()),
                 ),
                 const SizedBox(height: 8),
                 DelivaryButton(
-                  label: 'Resend Code',
+                  label: l10n.resendOtp,
                   variant: DelivaryButtonVariant.text,
                   onPressed: otpState.isLoading ? null : () => ref.read(otpProvider.notifier).sendOtp(otpState.phone),
                 ),
               ],
               if (otpState.error != null) ...[
                 const SizedBox(height: 12),
-                Text(otpState.error!, style: TextStyle(color: DelivaryColors.error), textAlign: TextAlign.center),
+                Text(otpState.error!, style: const TextStyle(color: DelivaryColors.error), textAlign: TextAlign.center),
               ],
               const Spacer(flex: 2),
             ],

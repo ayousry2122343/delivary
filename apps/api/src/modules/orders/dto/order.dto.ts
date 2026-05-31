@@ -70,6 +70,11 @@ export class OrderListQueryDto {
   @IsString()
   vendorId?: string;
 
+  @ApiPropertyOptional({ description: 'Search by order number or customer name' })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
   @ApiPropertyOptional({ default: 1 })
   @IsOptional()
   @Type(() => Number)
@@ -111,6 +116,20 @@ export class OrderStatusHistoryResponseDto {
   createdAt!: string;
 }
 
+export class OrderCustomerSummaryDto {
+  fullName!: string | null;
+  phone!: string | null;
+}
+
+export class OrderVendorSummaryDto {
+  nameEn!: string;
+  nameAr!: string;
+}
+
+export class OrderDriverSummaryDto {
+  fullName!: string | null;
+}
+
 export class OrderResponseDto {
   id!: string;
   tenantId!: string;
@@ -138,8 +157,12 @@ export class OrderResponseDto {
   cancelledBy!: string | null;
   estimatedPrepMins!: number | null;
   estimatedDeliveryMins!: number | null;
+  isExpress!: boolean;
   createdAt!: string;
   updatedAt!: string;
   items!: OrderItemResponseDto[];
   statusHistory!: OrderStatusHistoryResponseDto[];
+  customer?: OrderCustomerSummaryDto;
+  vendor?: OrderVendorSummaryDto;
+  driver?: OrderDriverSummaryDto;
 }

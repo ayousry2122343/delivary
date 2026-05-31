@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:delivary_core/core.dart';
 import 'package:delivary_ui/ui.dart';
 import 'package:delivary_maps/maps.dart';
+import '../../../l10n/app_localizations.dart';
 import '../providers/profile_providers.dart';
 
 class AddressesPage extends ConsumerWidget {
@@ -11,9 +12,10 @@ class AddressesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final addresses = ref.watch(addressesProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Addresses')),
+      appBar: AppBar(title: Text(l10n.myAddresses)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddAddressSheet(context, ref),
         child: const Icon(Icons.add),
@@ -22,8 +24,8 @@ class AddressesPage extends ConsumerWidget {
         data: (list) => list.isEmpty
             ? EmptyState(
                 icon: Icons.location_off_outlined,
-                title: 'No addresses yet',
-                actionLabel: 'Add Address',
+                title: l10n.noAddressesYet,
+                actionLabel: l10n.addAddress,
                 onAction: () => _showAddAddressSheet(context, ref),
               )
             : ListView.separated(
@@ -38,8 +40,8 @@ class AddressesPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Failed to load addresses',
-          actionLabel: 'Retry',
+          title: l10n.failedToLoadAddresses,
+          actionLabel: l10n.retry,
           onAction: () => ref.invalidate(addressesProvider),
         ),
       ),
@@ -47,16 +49,17 @@ class AddressesPage extends ConsumerWidget {
   }
 
   Future<void> _deleteAddress(BuildContext context, WidgetRef ref, Address address) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Address'),
-        content: Text('Remove "${address.label}"?'),
+        title: Text(l10n.deleteAddress),
+        content: Text(l10n.removeAddressConfirm(address.label)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Delete', style: TextStyle(color: DelivaryColors.error)),
+            child: Text(l10n.delete, style: const TextStyle(color: DelivaryColors.error)),
           ),
         ],
       ),
@@ -68,7 +71,7 @@ class AddressesPage extends ConsumerWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to delete address')),
+          SnackBar(content: Text(l10n.failedToDeleteAddress)),
         );
       }
     }
@@ -97,6 +100,7 @@ class _AddressTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Dismissible(
       key: ValueKey(address.id),
       direction: DismissDirection.endToStart,
@@ -125,8 +129,8 @@ class _AddressTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Default',
-                  style: TextStyle(
+                  l10n.defaultAddress,
+                  style: const TextStyle(
                     fontSize: 11,
                     color: DelivaryColors.primary,
                     fontWeight: FontWeight.w600,
@@ -145,9 +149,9 @@ class _AddressTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 [
-                  if (address.building != null) 'Bldg ${address.building}',
-                  if (address.floor != null) 'Floor ${address.floor}',
-                  if (address.apartment != null) 'Apt ${address.apartment}',
+                  if (address.building != null) l10n.buildingLabel(address.building!),
+                  if (address.floor != null) l10n.floorLabel(address.floor!),
+                  if (address.apartment != null) l10n.apartmentLabel(address.apartment!),
                 ].join(' · '),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: DelivaryColors.textSecondary,
@@ -188,15 +192,16 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
     final label = _labelController.text.trim();
     final result = _pickerResult;
 
     if (label.isEmpty) {
-      setState(() => _error = 'Please enter a label');
+      setState(() => _error = l10n.pleaseEnterLabel);
       return;
     }
     if (result == null) {
-      setState(() => _error = 'Please pick a location on the map');
+      setState(() => _error = l10n.pleasePickLocation);
       return;
     }
 
@@ -211,12 +216,13 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
       widget.onSaved();
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
-      setState(() { _isSaving = false; _error = 'Failed to save address'; });
+      setState(() { _isSaving = false; _error = l10n.failedToSaveAddress; });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -230,7 +236,7 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
         children: [
           Row(
             children: [
-              Text('Add New Address', style: Theme.of(context).textTheme.titleLarge),
+              Text(l10n.addNewAddress, style: Theme.of(context).textTheme.titleLarge),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -262,8 +268,8 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
           const SizedBox(height: 12),
           DelivaryTextField(
             controller: _labelController,
-            label: 'Address Label',
-            hint: 'e.g. Home, Work, Gym',
+            label: l10n.addressLabel,
+            hint: l10n.addressLabelHint,
             prefixIcon: const Icon(Icons.label_outline),
           ),
           if (_error != null) ...[
@@ -272,7 +278,7 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
           ],
           const SizedBox(height: 16),
           DelivaryButton(
-            label: 'Save Address',
+            label: l10n.saveAddress,
             isLoading: _isSaving,
             onPressed: _save,
           ),

@@ -94,22 +94,22 @@ onMounted(loadPromotions);
 
     <DataTable :value="store.promotions" :loading="store.loading" :lazy="true" :paginator="true" :rows="limit" :totalRecords="total" :first="first" @page="onPage" :rowsPerPageOptions="[10, 20, 50]" stripedRows>
       <Column field="code" :header="t('promotions.code')" style="min-width: 140px">
-        <template #body="{ data }"><span class="promo-code">{{ data.code }}</span></template>
+        <template #body="{ data }"><span class="promo-code num">{{ data.code }}</span></template>
       </Column>
       <Column field="type" :header="t('promotions.type')" style="min-width: 120px">
         <template #body="{ data }">{{ t(`promotions.types.${data.type}`) }}</template>
       </Column>
       <Column field="discountValue" :header="t('promotions.discount')" style="min-width: 100px">
-        <template #body="{ data }">{{ data.type === 'PERCENTAGE' ? `${Number(data.discountValue)}%` : Number(data.discountValue).toFixed(2) }}</template>
+        <template #body="{ data }"><span class="num">{{ data.type === 'PERCENTAGE' ? `${Number(data.discountValue)}%` : Number(data.discountValue).toFixed(2) }}</span></template>
       </Column>
       <Column field="status" :header="t('promotions.status')" style="min-width: 110px">
         <template #body="{ data }"><StatusBadge :status="data.status" /></template>
       </Column>
       <Column field="usageCount" :header="t('promotions.usage')" style="min-width: 100px">
-        <template #body="{ data }">{{ data.usageCount }}{{ data.maxUsageTotal ? ` / ${data.maxUsageTotal}` : '' }}</template>
+        <template #body="{ data }"><span class="num">{{ data.usageCount }}{{ data.maxUsageTotal ? ` / ${data.maxUsageTotal}` : '' }}</span></template>
       </Column>
       <Column :header="t('promotions.validity')" style="min-width: 180px">
-        <template #body="{ data }">{{ new Date(data.startsAt).toLocaleDateString() }} — {{ new Date(data.expiresAt).toLocaleDateString() }}</template>
+        <template #body="{ data }"><span class="num">{{ new Date(data.startsAt).toLocaleDateString() }} — {{ new Date(data.expiresAt).toLocaleDateString() }}</span></template>
       </Column>
       <Column :header="t('common.actions')" style="min-width: 100px">
         <template #body="{ data }">
@@ -143,9 +143,9 @@ onMounted(loadPromotions);
 .filters-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
 .filter-select { min-width: 180px; }
 .promo-code { font-weight: 700; font-family: monospace; letter-spacing: 0.05em; background: var(--surface-ground); padding: 0.2rem 0.5rem; border-radius: 6px; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
-.form-field label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+.form-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-color); }
 .w-full { width: 100%; }
 </style>

@@ -47,5 +47,5 @@ export const bannersApi = {
     api.delete(`/api/v1/marketing/banners/${id}`),
 
   reorder: (items: { id: string; position: number }[]) =>
-    api.patch<{ data: Banner[] }>('/api/v1/marketing/banners/reorder', { items }),
+    api.patch<{ data: { success: boolean } }>('/api/v1/marketing/banners/reorder', { items }),
 };

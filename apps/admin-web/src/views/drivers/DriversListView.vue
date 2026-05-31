@@ -137,14 +137,14 @@ onMounted(loadDrivers);
 
       <Column field="averageRating" :header="t('drivers.rating')" style="min-width: 80px">
         <template #body="{ data }">
-          <span v-if="data.averageRating">{{ Number(data.averageRating).toFixed(1) }} ★</span>
+          <span v-if="data.averageRating" class="num">{{ Number(data.averageRating).toFixed(1) }} <i class="pi pi-star"></i></span>
           <span v-else class="text-muted">—</span>
         </template>
       </Column>
 
       <Column field="vehicles" :header="t('drivers.vehicle')" style="min-width: 120px">
         <template #body="{ data }">
-          <span v-if="data.vehicles?.length">{{ data.vehicles[0].type }} — {{ data.vehicles[0].plateNumber }}</span>
+          <span v-if="data.vehicles?.length"><i class="pi pi-car"></i> {{ data.vehicles[0].type }} — <span class="num">{{ data.vehicles[0].plateNumber }}</span></span>
           <span v-else class="text-muted">—</span>
         </template>
       </Column>
@@ -166,8 +166,8 @@ onMounted(loadDrivers);
 .filters-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
 .filter-select { min-width: 180px; }
 .drivers-table { border-radius: 12px; overflow: hidden; }
-.driver-name { font-weight: 600; color: #0f172a; }
-.driver-phone { font-size: 0.8rem; color: #64748b; }
-.text-muted { color: #94a3b8; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.driver-name { font-weight: 600; color: var(--text-color); }
+.driver-phone { font-size: 0.8rem; color: var(--text-color-2); }
+.text-muted { color: var(--text-color-2); }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>

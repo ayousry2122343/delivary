@@ -28,6 +28,12 @@ import { CreateZoneDto, UpdateZoneDto } from '../geography/dto/zone.dto';
 export class AdminZonesController {
   constructor(private readonly zones: DeliveryZonesService) {}
 
+  @Get()
+  @ApiOperation({ summary: 'List all delivery zones (admin view)' })
+  async listAll() {
+    return this.zones.listAll();
+  }
+
   @Post()
   @ApiOperation({ summary: 'Create a delivery zone' })
   async create(@Body() dto: CreateZoneDto) {

@@ -1,7 +1,12 @@
 import axios from 'axios';
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
+  // Endpoint paths already include the `/api/v1` prefix (see src/api/*.ts), so the
+  // baseURL must NOT repeat it. Empty string -> relative `/api/v1/...` requests hit the
+  // origin and are routed by the Vite dev proxy; in prod set VITE_API_URL to the bare
+  // API host (e.g. https://api.delivary.com). Using `/api/v1` here double-prefixed to
+  // `/api/v1/api/v1/...`.
+  baseURL: import.meta.env.VITE_API_URL || '',
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });

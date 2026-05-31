@@ -1,40 +1,43 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
+import {
+  ClipboardDocumentListIcon,
+  ClockIcon,
+  BuildingStorefrontIcon,
+} from '@heroicons/react/24/outline';
 import { ordersApi, type Order } from '@/api/orders.api';
 import { useAuth } from '@/contexts/auth-context';
 
+// Real backend OrderStatus enum (UPPERCASE). Active = not-yet-terminal.
 const ACTIVE_STATUSES = [
-  'created',
-  'payment_pending',
-  'vendor_accepted',
-  'preparing',
-  'ready_for_pickup',
-  'picked_up',
-  'in_transit',
+  'PENDING',
+  'PENDING_RX_VERIFICATION',
+  'ACCEPTED',
+  'PREPARING',
+  'READY',
+  'PICKED_UP',
+  'ON_THE_WAY',
 ];
 
 function statusColor(status: string): string {
   switch (status) {
-    case 'delivered':
-      return 'bg-green-100 text-green-700';
-    case 'cancelled':
-    case 'failed':
-    case 'vendor_rejected':
-      return 'bg-red-100 text-red-700';
-    case 'refunded':
-      return 'bg-yellow-100 text-yellow-700';
-    case 'in_transit':
-    case 'picked_up':
-      return 'bg-blue-100 text-blue-700';
+    case 'DELIVERED':
+      return 'bg-success/10 text-success';
+    case 'CANCELLED':
+      return 'bg-danger/10 text-danger';
+    case 'REFUNDED':
+      return 'bg-warning/10 text-warning';
+    case 'ON_THE_WAY':
+    case 'PICKED_UP':
+      return 'bg-brand-500/10 text-brand-500';
     default:
-      return 'bg-gray-100 text-gray-700';
+      return 'bg-warning/10 text-warning';
   }
 }
 
 export default function OrdersPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,12 +58,14 @@ export default function OrdersPage() {
   if (!isAuthenticated) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center">
-        <ClipboardDocumentListIcon className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-gray-900 mb-2">{t('orders.empty')}</h2>
-        <p className="text-gray-500 mb-6">{t('profile.loginPrompt')}</p>
+        <div className="w-20 h-20 bg-brand-500/10 rounded-full grid place-items-center mx-auto mb-4">
+          <ClipboardDocumentListIcon className="w-10 h-10 text-brand-500" />
+        </div>
+        <h2 className="text-xl font-display font-bold text-ink mb-2">{t('orders.empty')}</h2>
+        <p className="text-ink-soft mb-6">{t('profile.loginPrompt')}</p>
         <Link
           to="/login"
-          className="inline-block bg-primary-500 text-white font-medium px-6 py-2.5 rounded-xl hover:bg-primary-600 transition-colors"
+          className="inline-block bg-brand-500 text-white font-semibold px-6 py-2.5 rounded-xl hover:bg-brand-600 transition-colors shadow-lg shadow-brand-500/25"
         >
           {t('auth.login')}
         </Link>
@@ -74,7 +79,7 @@ export default function OrdersPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold text-gray-900 mb-4">{t('orders.title')}</h1>
+      <h1 className="text-xl font-display font-bold text-ink mb-4">{t('orders.title')}</h1>
 
       {/* Tabs */}
       <div className="flex gap-2 mb-6">
@@ -84,13 +89,13 @@ export default function OrdersPage() {
             onClick={() => setTab(tabKey)}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
               tab === tabKey
-                ? 'bg-primary-500 text-white'
-                : 'bg-white text-gray-600 border border-gray-200'
+                ? 'bg-brand-500 text-white'
+                : 'bg-surface text-ink-soft border border-line'
             }`}
           >
             {t(`orders.${tabKey}`)}
             {tabKey === 'active' && activeOrders.length > 0 && (
-              <span className="ms-1.5 bg-white/20 text-white px-1.5 py-0.5 rounded-full text-xs">
+              <span className="ms-1.5 bg-white/20 text-white px-1.5 py-0.5 rounded-full text-xs font-num tabular-nums">
                 {activeOrders.length}
               </span>
             )}
@@ -101,9 +106,9 @@ export default function OrdersPage() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-xl p-4 animate-pulse space-y-2">
-              <div className="h-4 bg-gray-200 rounded w-1/3" />
-              <div className="h-3 bg-gray-200 rounded w-1/2" />
+            <div key={i} className="rounded-2xl border border-line bg-surface p-4 animate-pulse space-y-2">
+              <div className="h-4 bg-surface-sunken rounded w-1/3" />
+              <div className="h-3 bg-surface-sunken rounded w-1/2" />
             </div>
           ))}
         </div>
@@ -113,12 +118,18 @@ export default function OrdersPage() {
             <Link
               key={order.id}
               to={`/orders/${order.id}`}
-              className="block bg-white rounded-xl border border-gray-100 p-4 hover:shadow-sm transition-shadow"
+              className="block rounded-2xl border border-line bg-surface p-4 hover:shadow-xl hover:shadow-black/10 hover:-translate-y-0.5 transition-all"
             >
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h3 className="font-semibold text-gray-900">{order.vendorName}</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h3 className="font-display font-semibold text-ink">
+                    {order.vendor
+                      ? i18n.language === 'ar'
+                        ? order.vendor.nameAr
+                        : order.vendor.nameEn
+                      : ''}
+                  </h3>
+                  <p className="text-xs text-ink-soft mt-0.5 font-num tabular-nums">
                     {t('orders.orderNumber', { number: order.orderNumber })}
                   </p>
                 </div>
@@ -129,18 +140,25 @@ export default function OrdersPage() {
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-500">
-                  {new Date(order.createdAt).toLocaleDateString()}
+                <span className="flex items-center gap-1.5 text-ink-soft">
+                  <ClockIcon className="w-4 h-4 shrink-0" />
+                  <span className="font-num tabular-nums">
+                    {new Date(order.createdAt).toLocaleDateString()}
+                  </span>
                 </span>
-                <span className="font-semibold text-gray-900">{order.total} EGP</span>
+                <span className="font-semibold text-ink">
+                  <span className="font-num tabular-nums">{order.total}</span> {order.currency}
+                </span>
               </div>
             </Link>
           ))}
         </div>
       ) : (
         <div className="text-center py-16">
-          <ClipboardDocumentListIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500">{t('orders.emptyDesc')}</p>
+          <div className="w-20 h-20 bg-brand-500/10 rounded-full grid place-items-center mx-auto mb-4">
+            <BuildingStorefrontIcon className="w-10 h-10 text-brand-500" />
+          </div>
+          <p className="text-ink-soft">{t('orders.emptyDesc')}</p>
         </div>
       )}
     </div>

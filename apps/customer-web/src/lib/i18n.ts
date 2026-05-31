@@ -22,15 +22,22 @@ i18n
     },
   });
 
-export function setLanguage(lang: 'en' | 'ar') {
-  i18n.changeLanguage(lang);
+function applyDir(lang: string) {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 }
 
-i18n.on('languageChanged', (lng) => {
-  document.documentElement.lang = lng;
-  document.documentElement.dir = lng === 'ar' ? 'rtl' : 'ltr';
-});
+export function setLanguage(lang: 'en' | 'ar') {
+  i18n.changeLanguage(lang);
+  applyDir(lang);
+}
+
+i18n.on('languageChanged', applyDir);
+
+// `languageChanged` fires *during* init() — before the handler above is
+// attached — so the dir/lang for a cached non-English language was never
+// applied on first load (Arabic content rendered inside an LTR document).
+// Apply it once for the initially-detected language.
+applyDir(i18n.language);
 
 export default i18n;

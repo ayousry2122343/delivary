@@ -37,9 +37,9 @@ const saving = ref(false);
 
 watch(() => tenantStore.currentTenant, (tenant) => {
   if (tenant) {
-    form.value.name = tenant.tenant.name;
-    const branding = tenant.tenant.brandingJson as Record<string, string>;
-    const config = tenant.tenant.configJson as Record<string, string>;
+    form.value.name = tenant.name;
+    const branding = tenant.branding as Record<string, string>;
+    const config = tenant.config as Record<string, string>;
     form.value.primaryColor = (branding.primary_color || '#FF5E1F').replace('#', '');
     form.value.accentColor = (branding.accent_color || '#1E5A8C').replace('#', '');
     form.value.logoUrl = branding.logo_url || '';
@@ -53,16 +53,16 @@ async function handleSave() {
   try {
     await tenantStore.updateMyTenant({
       name: form.value.name,
-      brandingJson: {
+      branding: {
         primary_color: `#${form.value.primaryColor}`,
         accent_color: `#${form.value.accentColor}`,
         logo_url: form.value.logoUrl || null,
       },
-      configJson: {
+      config: {
         default_language: form.value.defaultLanguage,
         default_country: form.value.defaultCountry,
       },
-    } as never);
+    });
     toast.add({ severity: 'success', summary: t('tenantConfig.saved'), life: 3000 });
   } catch {
     toast.add({ severity: 'error', summary: t('common.error'), life: 3000 });
@@ -78,7 +78,7 @@ onMounted(() => {
 
 <template>
   <div class="config-page">
-    <h1 class="page-title">{{ t('tenantConfig.title') }}</h1>
+    <h1 class="page-title font-display">{{ t('tenantConfig.title') }}</h1>
 
     <div class="config-grid">
       <!-- General Settings -->
@@ -157,7 +157,7 @@ onMounted(() => {
 .page-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-color);
   margin-bottom: 1.5rem;
 }
 
@@ -182,7 +182,7 @@ onMounted(() => {
 .field label {
   font-size: 0.85rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-color-2);
 }
 
 .w-full {

@@ -18,9 +18,16 @@ import {
 } from '../dto/driver.dto';
 
 type DriverWithRelations = DriverProfile & {
+  user?: { fullName: string | null; phone: string | null; email: string | null } | null;
   vehicles?: DriverVehicle[];
   documents?: DriverDocument[];
 };
+
+const DRIVER_DETAIL_INCLUDE = {
+  user: { select: { fullName: true, phone: true, email: true } },
+  vehicles: true,
+  documents: true,
+} satisfies Prisma.DriverProfileInclude;
 
 @Injectable()
 export class DriversService {
@@ -51,7 +58,7 @@ export class DriversService {
     const tenantId = this.requireTenant();
     const profile = await this.prisma.driverProfile.findFirst({
       where: { id, tenantId },
-      include: { vehicles: true, documents: true },
+      include: DRIVER_DETAIL_INCLUDE,
     });
     if (!profile) throw new NotFoundException(`Driver profile ${id} not found`);
     return this.toDto(profile);
@@ -61,7 +68,7 @@ export class DriversService {
     const tenantId = this.requireTenant();
     const profile = await this.prisma.driverProfile.findFirst({
       where: { userId, tenantId },
-      include: { vehicles: true, documents: true },
+      include: DRIVER_DETAIL_INCLUDE,
     });
     if (!profile) throw new NotFoundException('Driver profile not found');
     return this.toDto(profile);
@@ -85,7 +92,7 @@ export class DriversService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { vehicles: true, documents: true },
+        include: DRIVER_DETAIL_INCLUDE,
       }),
       this.prisma.driverProfile.count({ where }),
     ]);
@@ -111,7 +118,7 @@ export class DriversService {
     const updated = await this.prisma.driverProfile.update({
       where: { id },
       data,
-      include: { vehicles: true, documents: true },
+      include: DRIVER_DETAIL_INCLUDE,
     });
     return this.toDto(updated);
   }
@@ -177,16 +184,32 @@ export class DriversService {
       onboardedAt: profile.onboardedAt?.toISOString() ?? null,
       createdAt: profile.createdAt.toISOString(),
       updatedAt: profile.updatedAt.toISOString(),
+      user: profile.user
+        ? {
+            fullName: profile.user.fullName,
+            phone: profile.user.phone,
+            email: profile.user.email,
+          }
+        : undefined,
       vehicles: profile.vehicles?.map((v) => ({
         id: v.id,
         type: v.type,
         plateNumber: v.plateNumber,
+        brand: v.brand,
+        model: v.model,
+        color: v.color,
+        year: v.year,
         isActive: v.isActive,
       })),
       documents: profile.documents?.map((d) => ({
         id: d.id,
         type: d.type,
         status: d.status,
+        fileUrl: d.fileUrl,
+        reviewedBy: d.reviewedBy,
+        reviewNote: d.reviewNote,
+        expiresAt: d.expiresAt?.toISOString() ?? null,
+        createdAt: d.createdAt.toISOString(),
       })),
     };
   }

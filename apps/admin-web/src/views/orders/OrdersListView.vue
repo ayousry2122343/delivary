@@ -54,8 +54,8 @@ function viewOrder(id: string) {
   router.push(`/orders/${id}`);
 }
 
-function formatCurrency(amount: number) {
-  return `${amount.toFixed(2)} SAR`;
+function formatCurrency(amount: number, currency = 'EGP') {
+  return `${amount.toFixed(2)} ${currency}`;
 }
 
 function formatDate(iso: string) {
@@ -98,21 +98,23 @@ onMounted(loadOrders);
       class="orders-table"
     >
       <Column field="orderNumber" :header="t('orders.orderNumber')" style="min-width: 120px">
-        <template #body="{ data }"><span class="order-number">{{ data.orderNumber }}</span></template>
+        <template #body="{ data }"><span class="order-number num">{{ data.orderNumber }}</span></template>
       </Column>
-      <Column field="customerName" :header="t('orders.customer')" style="min-width: 150px">
-        <template #body="{ data }"><div class="cell-primary">{{ data.customerName || data.customerPhone }}</div></template>
+      <Column field="customer" :header="t('orders.customer')" style="min-width: 150px">
+        <template #body="{ data }"><div class="cell-primary">{{ data.customer?.fullName || data.customer?.phone || '—' }}</div></template>
       </Column>
-      <Column field="vendorNameEn" :header="t('orders.vendor')" style="min-width: 150px" />
+      <Column field="vendor" :header="t('orders.vendor')" style="min-width: 150px">
+        <template #body="{ data }">{{ data.vendor?.nameEn || '—' }}</template>
+      </Column>
       <Column field="status" :header="t('orders.status')" style="min-width: 140px">
         <template #body="{ data }"><StatusBadge :status="data.status" /></template>
       </Column>
       <Column field="total" :header="t('orders.total')" style="min-width: 110px">
-        <template #body="{ data }"><span class="order-total">{{ formatCurrency(data.total) }}</span></template>
+        <template #body="{ data }"><span class="order-total num">{{ formatCurrency(data.total, data.currency) }}</span></template>
       </Column>
       <Column field="paymentMethod" :header="t('orders.payment')" style="min-width: 100px" />
       <Column field="createdAt" :header="t('orders.date')" style="min-width: 160px">
-        <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>
+        <template #body="{ data }"><span class="num">{{ formatDate(data.createdAt) }}</span></template>
       </Column>
       <Column :header="t('common.actions')" style="min-width: 80px">
         <template #body="{ data }">
@@ -129,8 +131,8 @@ onMounted(loadOrders);
 .filter-search { min-width: 250px; }
 .filter-select { min-width: 180px; }
 .orders-table { border-radius: 12px; overflow: hidden; }
-.order-number { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0f172a; }
+.order-number { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--text-color); }
 .cell-primary { font-weight: 500; }
-.order-total { font-weight: 600; color: #0f172a; }
-.empty-state { text-align: center; padding: 3rem; color: #64748b; }
+.order-total { font-weight: 600; color: var(--text-color); }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-color-2); }
 </style>
