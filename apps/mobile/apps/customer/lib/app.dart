@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:delivary_ui/ui.dart';
+import 'l10n/app_localizations.dart';
 import 'providers/core_providers.dart';
 import 'router.dart';
 
@@ -20,12 +20,8 @@ class DelivaryApp extends ConsumerWidget {
       darkTheme: DelivaryTheme.dark(),
       themeMode: ThemeMode.system,
       locale: Locale(locale),
-      supportedLocales: const [Locale('en'), Locale('ar')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
     );
   }
