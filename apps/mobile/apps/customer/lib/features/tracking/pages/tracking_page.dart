@@ -7,6 +7,7 @@ import 'package:delivary_maps/maps.dart';
 import '../providers/tracking_providers.dart';
 import '../widgets/eta_banner.dart';
 import '../../../providers/core_providers.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Full-screen live tracking page.
 ///
@@ -45,6 +46,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final orderAsync = ref.watch(trackingOrderProvider(widget.orderId));
     final controller = ref.watch(trackingControllerProvider(widget.orderId));
     final realtime = ref.read(realtimeProvider);
@@ -52,7 +54,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Track Order'),
+        title: Text(l10n.trackOrder),
         backgroundColor: Colors.white.withAlpha(230),
         foregroundColor: Colors.black87,
         elevation: 0,
@@ -108,6 +110,7 @@ class _OrderStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -132,10 +135,10 @@ class _OrderStatusCard extends StatelessWidget {
           height: 80,
           child: Center(child: CircularProgressIndicator()),
         ),
-        error: (e, _) => const SizedBox(
+        error: (e, _) => SizedBox(
           height: 60,
           child: Center(
-            child: Text('Could not load order status'),
+            child: Text(l10n.couldNotLoadOrderStatus),
           ),
         ),
       ),

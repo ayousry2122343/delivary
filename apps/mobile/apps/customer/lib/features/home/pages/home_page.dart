@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:delivary_ui/ui.dart';
+import '../../../l10n/app_localizations.dart';
 import '../providers/home_providers.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/vendor_card.dart';
@@ -10,6 +11,7 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final categories = ref.watch(categoriesProvider);
     final vendors = ref.watch(featuredVendorsProvider);
 
@@ -21,7 +23,7 @@ class HomePage extends ConsumerWidget {
       child: ListView(
         children: [
           const SizedBox(height: 16),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('All Categories', style: Theme.of(context).textTheme.titleLarge)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(l10n.allCategories, style: Theme.of(context).textTheme.titleLarge)),
           const SizedBox(height: 12),
           categories.when(
             data: (cats) => CategoryChips(categories: cats),
@@ -29,7 +31,7 @@ class HomePage extends ConsumerWidget {
             error: (_, __) => const SizedBox.shrink(),
           ),
           const SizedBox(height: 24),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('Browse Restaurants', style: Theme.of(context).textTheme.titleLarge)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(l10n.browseVendors, style: Theme.of(context).textTheme.titleLarge)),
           const SizedBox(height: 12),
           vendors.when(
             data: (list) => ListView.separated(
@@ -41,7 +43,7 @@ class HomePage extends ConsumerWidget {
               itemBuilder: (_, i) => VendorCard(vendor: list[i]),
             ),
             loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
-            error: (e, _) => EmptyState(icon: Icons.error_outline, title: 'Something went wrong', actionLabel: 'Retry', onAction: () => ref.invalidate(featuredVendorsProvider)),
+            error: (e, _) => EmptyState(icon: Icons.error_outline, title: l10n.error, actionLabel: l10n.retry, onAction: () => ref.invalidate(featuredVendorsProvider)),
           ),
         ],
       ),

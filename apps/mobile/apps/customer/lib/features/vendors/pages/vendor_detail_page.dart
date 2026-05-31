@@ -6,6 +6,7 @@ import 'package:delivary_ui/ui.dart';
 import '../providers/vendors_providers.dart';
 import '../widgets/product_tile.dart';
 import '../../cart/providers/cart_providers.dart';
+import '../../../l10n/app_localizations.dart';
 
 class VendorDetailPage extends ConsumerWidget {
   const VendorDetailPage({super.key, required this.slug});
@@ -15,6 +16,7 @@ class VendorDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(vendorDetailProvider(slug));
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: detail.when(
@@ -49,12 +51,12 @@ class VendorDetailPage extends ConsumerWidget {
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: EmptyState(icon: Icons.error_outline, title: 'Error', actionLabel: 'Retry', onAction: () => ref.invalidate(vendorDetailProvider(slug)))),
+        error: (e, _) => Center(child: EmptyState(icon: Icons.error_outline, title: l10n.error, actionLabel: l10n.retry, onAction: () => ref.invalidate(vendorDetailProvider(slug)))),
       ),
       floatingActionButton: detail.whenOrNull(data: (d) => FloatingActionButton.extended(
         onPressed: () => context.push('/cart'),
         icon: const Icon(Icons.shopping_cart),
-        label: const Text('View Cart'),
+        label: Text(l10n.viewCart),
         backgroundColor: DelivaryColors.primary,
         foregroundColor: Colors.white,
       )),

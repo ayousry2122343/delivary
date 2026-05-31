@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:delivary_core/core.dart';
 import 'package:delivary_ui/ui.dart';
+import '../../../l10n/app_localizations.dart';
 import '../providers/notification_providers.dart';
 
 class NotificationsPage extends ConsumerWidget {
@@ -79,11 +80,12 @@ class NotificationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final notificationsAsync = ref.watch(notificationsProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(l10n.notifications),
         actions: [
           TextButton(
             onPressed: () async {
@@ -96,14 +98,14 @@ class NotificationsPage extends ConsumerWidget {
                 // Show a brief snackbar on failure
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Could not mark all as read'),
+                    SnackBar(
+                      content: Text(l10n.couldNotMarkAllAsRead),
                     ),
                   );
                 }
               }
             },
-            child: const Text('Mark all read'),
+            child: Text(l10n.markAllRead),
           ),
         ],
       ),
@@ -111,17 +113,17 @@ class NotificationsPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Something went wrong',
+          title: l10n.error,
           subtitle: error.toString(),
-          actionLabel: 'Retry',
+          actionLabel: l10n.retry,
           onAction: () => ref.invalidate(notificationsProvider),
         ),
         data: (notifications) {
           if (notifications.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.notifications_none_outlined,
-              title: 'No notifications yet',
-              subtitle: "We'll let you know when something arrives.",
+              title: l10n.noNotificationsYet,
+              subtitle: l10n.noNotificationsSubtitle,
             );
           }
 

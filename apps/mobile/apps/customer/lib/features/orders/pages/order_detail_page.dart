@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:delivary_core/core.dart';
 import 'package:delivary_ui/ui.dart';
+import '../../../l10n/app_localizations.dart';
 import '../providers/orders_providers.dart';
 import '../widgets/order_timeline.dart';
 
@@ -12,17 +13,18 @@ class OrderDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final orderAsync = ref.watch(orderDetailProvider(orderId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Order Details')),
+      appBar: AppBar(title: Text(l10n.orderDetails)),
       body: orderAsync.when(
         data: (order) => _OrderDetailBody(order: order, ref: ref),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Could not load order',
-          actionLabel: 'Retry',
+          title: l10n.couldNotLoadOrder,
+          actionLabel: l10n.retry,
           onAction: () => ref.invalidate(orderDetailProvider(orderId)),
         ),
       ),
@@ -51,8 +53,9 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
       ref.invalidate(pastOrdersProvider);
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to cancel order. Please try again.')),
+          SnackBar(content: Text(l10n.failedToCancelOrder)),
         );
       }
     } finally {
@@ -62,6 +65,7 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final order = widget.order;
     final canTrack = order.status == 'pickedUp' || order.status == 'onTheWay';
     final canCancel = order.status == 'pending';
@@ -105,7 +109,7 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
           const SizedBox(height: 24),
 
           // Timeline
-          Text('Status', style: Theme.of(context).textTheme.titleSmall),
+          Text(l10n.orderStatus, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 12),
           OrderTimeline(status: order.status),
 
@@ -123,7 +127,7 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
                       color: DelivaryColors.primary),
                   const SizedBox(width: 8),
                   Text(
-                    'Estimated arrival: ${order.estimatedMinutes} min',
+                    '${l10n.estimatedArrival}: ${l10n.minutes(order.estimatedMinutes!)}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: DelivaryColors.primary,
                           fontWeight: FontWeight.w600,
@@ -139,7 +143,7 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
           const SizedBox(height: 8),
 
           // Items
-          Text('Items', style: Theme.of(context).textTheme.titleSmall),
+          Text(l10n.itemsLabel, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           ...order.items.map((item) => _OrderItemRow(item: item)),
 
@@ -148,15 +152,15 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
           const SizedBox(height: 8),
 
           // Price summary
-          Text('Summary', style: Theme.of(context).textTheme.titleSmall),
+          Text(l10n.summary, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 12),
-          _SummaryRow(label: 'Subtotal', amount: order.subtotal),
+          _SummaryRow(label: l10n.subtotal, amount: order.subtotal),
           const SizedBox(height: 6),
-          _SummaryRow(label: 'Delivery', amount: order.deliveryFee),
+          _SummaryRow(label: l10n.delivery, amount: order.deliveryFee),
           if (order.discount != null && order.discount! > 0) ...[
             const SizedBox(height: 6),
             _SummaryRow(
-              label: 'Discount',
+              label: l10n.discount,
               amount: -order.discount!,
               isDiscount: true,
             ),
@@ -167,7 +171,7 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Total', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.total, style: Theme.of(context).textTheme.titleMedium),
               PriceText(
                 amount: order.total,
                 style: Theme.of(context).textTheme.titleMedium,
@@ -180,7 +184,7 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
             const SizedBox(height: 16),
             const Divider(),
             const SizedBox(height: 8),
-            Text('Delivery Address',
+            Text(l10n.deliveryAddress,
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 6),
             Row(
@@ -205,14 +209,14 @@ class _OrderDetailBodyState extends ConsumerState<_OrderDetailBody> {
           // Action buttons
           if (canTrack)
             DelivaryButton(
-              label: 'Track Order',
+              label: l10n.trackOrder,
               onPressed: () => context.push('/orders/${order.id}/tracking'),
             ),
 
           if (canCancel) ...[
             if (canTrack) const SizedBox(height: 12),
             DelivaryButton(
-              label: 'Cancel Order',
+              label: l10n.cancelOrder,
               variant: DelivaryButtonVariant.outline,
               isLoading: _cancelling,
               onPressed: _cancelling ? null : _cancelOrder,
