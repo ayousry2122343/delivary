@@ -9,11 +9,19 @@ import 'features/notifications/services/fcm_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+
+  // Firebase + push are optional for local/dev runs: the app must still boot
+  // when no Firebase project is configured (no firebase_options.dart /
+  // google-services.json). Initialize best-effort and continue on failure so
+  // the UI stays reachable; once Firebase config is added these simply succeed.
+  try {
+    await Firebase.initializeApp();
+    await FcmService().initialize();
+  } catch (e, st) {
+    debugPrint('Firebase/FCM init skipped (not configured): $e\n$st');
+  }
 
   final prefs = await SharedPreferences.getInstance();
-  final fcmService = FcmService();
-  await fcmService.initialize();
 
   runApp(
     ProviderScope(

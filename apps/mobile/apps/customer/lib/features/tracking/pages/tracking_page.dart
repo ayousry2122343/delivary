@@ -174,7 +174,7 @@ class _StatusContent extends StatelessWidget {
               'Order #${order.id.length > 8 ? order.id.substring(0, 8) : order.id}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            StatusBadge(status: order.status),
+            StatusBadge(label: order.status, status: order.status),
           ],
         ),
 

@@ -116,7 +116,7 @@ class ProfilePage extends ConsumerWidget {
                 onTap: () {
                   final newLocale = isAr ? 'en' : 'ar';
                   ref.read(localeProvider.notifier).state = newLocale;
-                  ref.read(preferencesProvider).setLocale(newLocale);
+                  ref.read(preferencesProvider).locale = newLocale;
                 },
               ),
             ],
