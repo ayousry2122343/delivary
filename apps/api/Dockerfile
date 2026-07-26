@@ -1,5 +1,5 @@
 # ── Build stage ──
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 
 RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
 
@@ -17,7 +17,7 @@ RUN pnpm --filter @delivary/api exec prisma generate
 RUN pnpm --filter @delivary/api run build
 
 # ── Production stage ──
-FROM node:20-alpine AS runner
+FROM node:26-alpine AS runner
 
 RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
 
